@@ -4,6 +4,7 @@ import { useAuth } from '../../context/AuthContext'
 import { useLanguage } from '../../i18n/LanguageContext'
 import { useToast } from '../../context/ToastContext'
 import { writeStorage, STORAGE_KEYS } from '../../lib/storage'
+import { isValidOtpFormat, normalizeOtpInput, OTP_MAX_LENGTH } from '../../lib/authOtp'
 import { Seo } from '../../components/Seo'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
@@ -159,8 +160,8 @@ export default function RegisterPage() {
   const handleVerifyOtp = async (event) => {
     event.preventDefault()
     if (submitting || !pendingEmail) return
-    const token = otpCode.replace(/\D/g, '').trim()
-    if (token.length < 6) {
+    const token = normalizeOtpInput(otpCode)
+    if (!isValidOtpFormat(token)) {
       setError(t('auth.invalidCode'))
       return
     }
@@ -210,14 +211,14 @@ export default function RegisterPage() {
                   id="register-otp"
                   inputMode="numeric"
                   autoComplete="one-time-code"
-                  maxLength={6}
+                  maxLength={OTP_MAX_LENGTH}
                   value={otpCode}
                   onChange={(event) => {
-                    setOtpCode(event.target.value.replace(/\D/g, '').slice(0, 6))
+                    setOtpCode(normalizeOtpInput(event.target.value).slice(0, OTP_MAX_LENGTH))
                     setError('')
                   }}
-                  placeholder="000000"
-                  className="h-11 text-center text-lg tracking-[0.35em]"
+                  placeholder="00000000"
+                  className="h-11 text-center text-lg tracking-[0.2em] sm:tracking-[0.28em]"
                   required
                 />
               </div>

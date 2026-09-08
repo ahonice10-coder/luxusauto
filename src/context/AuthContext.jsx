@@ -15,6 +15,7 @@ import {
 import supabase from '../lib/supabaseClient'
 import { SITE } from '../lib/config'
 import { sendSignupConfirmationViaResend } from '../lib/authEmail'
+import { isValidOtpFormat, normalizeOtpInput } from '../lib/authOtp'
 import { getProfile, listProfiles, upsertProfile, updateProfileStatus, deleteProfile } from '../lib/supabaseApi'
 
 const AuthContext = createContext(null)
@@ -325,14 +326,17 @@ export function AuthProvider({ children }) {
           }
 
           if (data.user) {
-            const sent = await dispatchSignupConfirmationEmail(email)
-            if (!sent.ok) {
-              return {
-                ok: false,
-                error: /rate limit|too many|429/i.test(String(sent.error?.message || sent.detail || ''))
-                  ? 'tooManyRequests'
-                  : 'emailNotSent',
-                detail: sent.detail || sent.error?.message,
+            const isNewSignup = (data.user.identities?.length ?? 0) > 0
+            if (!isNewSignup) {
+              const sent = await dispatchSignupConfirmationEmail(email)
+              if (!sent.ok) {
+                return {
+                  ok: false,
+                  error: /rate limit|too many|429/i.test(String(sent.error?.message || sent.detail || ''))
+                    ? 'tooManyRequests'
+                    : 'emailNotSent',
+                  detail: sent.detail || sent.error?.message,
+                }
               }
             }
 
@@ -368,8 +372,8 @@ export function AuthProvider({ children }) {
 
   const verifySignupOtp = useCallback(async (email, token) => {
     const normalizedEmail = String(email || '').trim().toLowerCase()
-    const otp = String(token || '').replace(/\D/g, '').trim()
-    if (!normalizedEmail || otp.length < 6) {
+    const otp = normalizeOtpInput(token)
+    if (!normalizedEmail || !isValidOtpFormat(otp)) {
       return { ok: false, error: 'invalidCode' }
     }
 
