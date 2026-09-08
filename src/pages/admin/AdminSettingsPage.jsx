@@ -8,7 +8,7 @@ export default function AdminSettingsPage() {
   return (
     <div className="space-y-4" data-reveal>
       <Seo title={t('admin.settings')} />
-      <h2 className="text-2xl font-black text-foreground sm:text-3xl">{t('admin.settings')}</h2>
+      <h1 className="text-2xl font-black text-foreground sm:text-3xl">{t('admin.settings')}</h1>
       <div className="glass-panel p-5">
         <p className="font-semibold text-foreground">{t('admin.interface')}</p>
         <p className="mt-2 text-sm text-muted-foreground">{t('admin.settingsHint')}</p>

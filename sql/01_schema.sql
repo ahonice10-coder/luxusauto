@@ -13,6 +13,7 @@ create table public.profiles (
   email text unique not null,
   name text,
   role text not null default 'user' check (role in ('user', 'admin')),
+  status text not null default 'active' check (status in ('active', 'suspended', 'deleted')),
   created_at timestamptz not null default now()
 );
 
@@ -35,6 +36,9 @@ create table public.vehicles (
   featured boolean not null default false,
   specs jsonb not null default '[]'::jsonb,
   description text,
+  fuel text,
+  previous_owners integer,
+  registration_month integer not null default 1,
   created_at timestamptz not null default now()
 );
 
@@ -203,6 +207,15 @@ create policy "profiles_update_own"
   on public.profiles for update to authenticated
   using (id = auth.uid())
   with check (id = auth.uid() and role = (select p.role from public.profiles p where p.id = auth.uid()));
+
+create policy "profiles_update_admin"
+  on public.profiles for update to authenticated
+  using (public.is_admin())
+  with check (public.is_admin());
+
+create policy "profiles_delete_admin"
+  on public.profiles for delete to authenticated
+  using (public.is_admin() and role <> 'admin');
 
 create policy "vehicles_select_all"
   on public.vehicles for select

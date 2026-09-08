@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { useLanguage } from '../../i18n/LanguageContext'
 import { useToast } from '../../context/ToastContext'
-import { SITE } from '../../lib/config'
+import { SITE, whatsappUrl } from '../../lib/config'
+import { buildGeneralWhatsAppMessage } from '../../lib/whatsapp'
 import { createContact } from '../../lib/supabaseApi'
 import { Seo } from '../../components/Seo'
 import { PageHeader } from '../../components/PageHeader'
@@ -50,7 +51,16 @@ export default function ContactPage() {
           <h2 className="text-xl font-semibold">{t('contact.details')}</h2>
           <ul className="mt-6 space-y-4 text-sm leading-relaxed text-muted-foreground">
             <li>{SITE.email}</li>
-            <li>{SITE.phone}</li>
+            <li>
+              <a
+                href={whatsappUrl(buildGeneralWhatsAppMessage(t))}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-medium text-foreground underline-offset-2 hover:underline"
+              >
+                {t('contact.whatsappLabel')}: {SITE.phone}
+              </a>
+            </li>
             <li>{SITE.address}</li>
           </ul>
         </div>

@@ -28,6 +28,7 @@ const AdminVehicleEdit = lazy(() => import('../pages/admin/AdminVehicleEdit'))
 const AdminReservationsPage = lazy(() => import('../pages/admin/AdminReservationsPage'))
 const AdminUsersPage = lazy(() => import('../pages/admin/AdminUsersPage'))
 const AdminSettingsPage = lazy(() => import('../pages/admin/AdminSettingsPage'))
+const AuthCallbackPage = lazy(() => import('../pages/auth/AuthCallbackPage'))
 const NotFound = lazy(() => import('../pages/NotFound'))
 
 export function AppRoutes() {
@@ -57,6 +58,7 @@ export function AppRoutes() {
         <Route element={<AuthLayout />}>
           <Route path="/login" element={<LoginPage />} />
           <Route path="/register" element={<RegisterPage />} />
+          <Route path="/auth/callback" element={<AuthCallbackPage />} />
           <Route path="/admin/login" element={<AdminLoginPage />} />
         </Route>
 

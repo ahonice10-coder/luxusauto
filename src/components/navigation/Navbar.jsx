@@ -31,7 +31,7 @@ export function Navbar() {
     }`
 
   return (
-    <header className="sticky top-0 z-50 border-b border-border bg-background/95 pt-[env(safe-area-inset-top)] backdrop-blur-md">
+    <header className="sticky top-0 z-50 border-b border-border/80 bg-card/95 pt-[env(safe-area-inset-top)] backdrop-blur-lg">
       <div className="mx-auto flex h-14 max-w-7xl items-center justify-between gap-2 px-4 sm:h-16 sm:gap-4 sm:px-5 md:h-[72px] md:px-8">
         <div className="flex min-w-0 items-center gap-2 sm:gap-3">
           <Sheet open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
@@ -94,7 +94,7 @@ export function Navbar() {
             </SheetContent>
           </Sheet>
           <Link to="/" className="min-w-0 truncate font-display text-base font-semibold tracking-tight text-foreground sm:text-lg md:text-xl">
-            {SITE.name}
+            <span className="text-gold">◆</span> {SITE.name}
           </Link>
         </div>
 

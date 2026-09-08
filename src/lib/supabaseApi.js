@@ -39,6 +39,8 @@ export function mapProfile(row) {
     email: row.email,
     name: row.name,
     role: row.role || 'user',
+    status: row.status || 'active',
+    createdAt: row.created_at || null,
   }
 }
 
@@ -67,11 +69,63 @@ export async function listProfiles() {
       email: item.email,
       name: item.name,
       role: item.role || 'user',
-    })) }
+      status: item.status || 'active',
+      createdAt: item.createdAt || null,
+    })).filter((item) => item.status !== 'deleted') }
   }
-  const { data, error } = await supabase.from('profiles').select('*').order('created_at', { ascending: false })
+  const { data, error } = await supabase
+    .from('profiles')
+    .select('*')
+    .neq('status', 'deleted')
+    .order('created_at', { ascending: false })
   if (error) return { ok: false, error, data: [] }
   return { ok: true, data: (data || []).map(mapProfile) }
+}
+
+export async function updateProfileStatus(id, status) {
+  if (!supabase) {
+    const stored = readStorage(STORAGE_KEYS.users, [])
+    const next = stored.map((item) => (
+      item.id === id ? { ...item, status } : item
+    ))
+    writeStorage(STORAGE_KEYS.users, next)
+    const updated = next.find((item) => item.id === id)
+    return {
+      ok: true,
+      data: updated ? mapProfile({
+        id: updated.id,
+        email: updated.email,
+        name: updated.name,
+        role: updated.role,
+        status: updated.status,
+        created_at: updated.createdAt,
+      }) : null,
+      remote: false,
+    }
+  }
+  const { data, error } = await supabase
+    .from('profiles')
+    .update({ status })
+    .eq('id', id)
+    .select()
+    .maybeSingle()
+  if (error) return { ok: false, error, remote: true }
+  return { ok: true, data: mapProfile(data), remote: true }
+}
+
+export async function deleteProfile(id) {
+  if (!supabase) {
+    const stored = readStorage(STORAGE_KEYS.users, [])
+    const next = stored.filter((item) => item.id !== id)
+    writeStorage(STORAGE_KEYS.users, next)
+    return { ok: true, remote: false }
+  }
+  const { error } = await supabase
+    .from('profiles')
+    .update({ status: 'deleted' })
+    .eq('id', id)
+  if (error) return { ok: false, error, remote: true }
+  return { ok: true, remote: true }
 }
 
 export async function listReservations() {
@@ -212,6 +266,9 @@ export function mapVehicle(row) {
     featured: Boolean(row.featured),
     specs: Array.isArray(row.specs) ? row.specs : [],
     description: row.description || '',
+    fuel: row.fuel || '',
+    previousOwners: row.previous_owners ?? row.previousOwners ?? null,
+    registrationMonth: row.registration_month ?? row.registrationMonth ?? 1,
   }
 }
 
@@ -237,6 +294,11 @@ function vehicleRow(vehicle) {
     featured: Boolean(vehicle.featured),
     specs: vehicle.specs || [],
     description: vehicle.description || null,
+    fuel: vehicle.fuel || null,
+    previous_owners: vehicle.previousOwners !== undefined && vehicle.previousOwners !== null && vehicle.previousOwners !== ''
+      ? Number(vehicle.previousOwners)
+      : null,
+    registration_month: Number(vehicle.registrationMonth || 1),
   }
 }
 

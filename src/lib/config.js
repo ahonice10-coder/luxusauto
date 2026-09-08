@@ -1,16 +1,18 @@
 export const SITE = {
   name: "LuxusAuto",
-  email: "contact@luxusauto.fr",
-  phone: "+33 1 84 00 00 00",
+  email: "contact@luxus-auto.fr",
+  phone: "+33 7 80 96 01 81",
   address: "18 Avenue des Champs, Paris",
+  url: import.meta.env.VITE_SITE_URL || "https://luxus-auto.fr",
 };
 
 export const WHATSAPP_NUMBER =
-  import.meta.env.VITE_WHATSAPP_NUMBER || "33184000000";
+  import.meta.env.VITE_WHATSAPP_NUMBER || "33780960181";
 
 export const MEDIA_LIMITS = {
-  imageBytes: 1.5 * 1024 * 1024,
-  videoBytes: 4 * 1024 * 1024,
+  imageBytes: 5 * 1024 * 1024,
+  videoBytes: 50 * 1024 * 1024,
+  videoBytesLocal: 4 * 1024 * 1024,
 };
 
 export const DEPOSIT_RATE = 0.05;

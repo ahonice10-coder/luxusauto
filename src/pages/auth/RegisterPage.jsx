@@ -23,6 +23,7 @@ export default function RegisterPage() {
   })
   const [error, setError] = useState('')
   const [submitting, setSubmitting] = useState(false)
+  const [pendingEmail, setPendingEmail] = useState('')
 
   if (isAuthenticated) {
     return (
@@ -61,8 +62,34 @@ export default function RegisterPage() {
       )
       return
     }
+    if (result.needsEmailConfirmation) {
+      setPendingEmail(result.email || form.email)
+      return
+    }
     toast(t('auth.accountCreated'), 'success')
     navigate('/dashboard', { replace: true })
+  }
+
+  if (pendingEmail) {
+    return (
+      <div className="flex min-h-[80dvh] items-center justify-center px-4 py-10 sm:px-5 sm:py-16">
+        <Seo title={t('auth.emailConfirmation')} />
+        <Card className="w-full max-w-md">
+          <CardHeader className="text-center">
+            <CardTitle className="text-2xl sm:text-3xl">{t('auth.confirmEmailSentTitle')}</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-4 text-center">
+            <p className="text-sm leading-relaxed text-muted-foreground">
+              {t('auth.confirmEmailSent').replace('{email}', pendingEmail)}
+            </p>
+            <p className="text-xs text-muted-foreground">{t('auth.checkSpam')}</p>
+            <Button asChild className="w-full" size="lg">
+              <Link to="/login">{t('nav.login')}</Link>
+            </Button>
+          </CardContent>
+        </Card>
+      </div>
+    )
   }
 
   return (

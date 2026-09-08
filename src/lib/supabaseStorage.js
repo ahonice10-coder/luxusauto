@@ -1,23 +1,29 @@
 import supabase from './supabaseClient'
 
-// Upload file to Supabase storage bucket 'vehicles' and return public URL
-export async function uploadVehicleImage(file, opts = {}) {
+async function uploadToVehiclesBucket(file, folder) {
   if (!supabase) throw new Error('Supabase client not configured')
-  const bucket = opts.bucket || 'vehicles'
-  const fileExt = file.name.split('.').pop()
-  const fileName = `${Date.now()}-${Math.random().toString(36).slice(2,8)}.${fileExt}`
-  const path = `public/${fileName}`
+  const bucket = 'vehicles'
+  const fileExt = file.name.split('.').pop() || 'bin'
+  const fileName = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${fileExt}`
+  const path = `${folder}/${fileName}`
 
-  const { data, error } = await supabase.storage.from(bucket).upload(path, file, {
+  const { error } = await supabase.storage.from(bucket).upload(path, file, {
     cacheControl: '3600',
     upsert: false,
-    contentType: file.type,
+    contentType: file.type || undefined,
   })
   if (error) throw error
 
-  // make public URL (if bucket is public)
   const { data: publicData } = supabase.storage.from(bucket).getPublicUrl(path)
   return publicData.publicUrl
 }
 
-export default { uploadVehicleImage }
+export async function uploadVehicleImage(file) {
+  return uploadToVehiclesBucket(file, 'images')
+}
+
+export async function uploadVehicleVideo(file) {
+  return uploadToVehiclesBucket(file, 'videos')
+}
+
+export default { uploadVehicleImage, uploadVehicleVideo }

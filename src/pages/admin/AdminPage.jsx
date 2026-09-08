@@ -46,10 +46,10 @@ export default function AdminPage() {
       <div data-reveal className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
         <div>
           <p className="text-xs font-semibold uppercase tracking-[0.22em] text-primary">{t('admin.live')}</p>
-          <h2 className="mt-2 text-2xl font-black text-foreground sm:text-3xl md:text-4xl">
+          <h1 className="mt-2 text-2xl font-black text-foreground sm:text-3xl md:text-4xl">
             {t('admin.welcome')}{user?.name ? `, ${user.name}` : ''}
-          </h2>
-          <p className="mt-2 text-muted-foreground">{t('admin.overviewHint')}</p>
+          </h1>
+          <h2 className="mt-2 text-base font-normal text-muted-foreground">{t('admin.overviewHint')}</h2>
         </div>
         <div className="flex flex-wrap gap-2">
           <Link to="/admin/vehicles" className="inline-flex items-center gap-2 rounded bg-primary px-4 py-2 text-xs font-bold uppercase tracking-[0.16em] text-primary-foreground transition hover:brightness-110">
@@ -101,7 +101,7 @@ export default function AdminPage() {
       <div className="grid gap-6 xl:grid-cols-[1.4fr_0.8fr]">
         <section data-reveal className="glass-panel overflow-hidden">
           <div className="flex items-center justify-between border-b border-border px-5 py-4">
-            <h3 className="text-lg font-bold text-foreground">{t('admin.recentReservations')}</h3>
+            <h2 className="text-lg font-bold text-foreground">{t('admin.recentReservations')}</h2>
             <Link to="/admin/reservations" className="text-xs font-bold uppercase tracking-[0.16em] text-muted-foreground transition hover:text-primary">
               {t('home.seeAll')}
             </Link>
@@ -133,7 +133,7 @@ export default function AdminPage() {
         <section data-reveal data-delay="1" className="glass-panel overflow-hidden">
           <div className="flex items-center gap-2 border-b border-border px-5 py-4">
             <Sparkles size={16} className="text-primary" />
-            <h3 className="text-lg font-bold text-foreground">{t('admin.featuredVehicles')}</h3>
+            <h2 className="text-lg font-bold text-foreground">{t('admin.featuredVehicles')}</h2>
           </div>
           {featured.length === 0 ? (
             <div className="p-5">

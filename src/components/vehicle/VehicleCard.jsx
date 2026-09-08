@@ -9,7 +9,6 @@ import { getVehicleImages } from '../../lib/vehicleMedia'
 import { VehicleImageSlider } from './VehicleImageSlider'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
-import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/components/ui/card'
 
 export function VehicleCard({ vehicle }) {
   const navigate = useNavigate()
@@ -33,14 +32,14 @@ export function VehicleCard({ vehicle }) {
   }
 
   return (
-    <Card className="card-hover gap-0 py-0">
-      <div className="relative overflow-hidden">
+    <article className="premium-card card-hover group overflow-hidden">
+      <div className="relative overflow-hidden bg-foreground">
         <Link to={`/vehicle/${vehicle.id}`} className="block">
           <VehicleImageSlider
             images={images}
             alt={vehicle.name}
             interval={3000}
-            className="h-52 w-full sm:h-56 md:h-64"
+            className="h-52 w-full transition-transform duration-500 group-hover:scale-[1.02] sm:h-56 md:h-60"
           />
         </Link>
         <Button
@@ -48,46 +47,45 @@ export function VehicleCard({ vehicle }) {
           variant="secondary"
           size="icon-sm"
           onClick={handleFavorite}
-          className="absolute right-3 top-3 z-20"
+          className="absolute right-3 top-3 z-20 border border-border/80 bg-card/95"
           aria-label={favorite ? t('vehicle.removeFavorite') : t('vehicle.addFavorite')}
           aria-pressed={favorite}
         >
-          <Heart className={favorite ? 'fill-foreground' : ''} />
+          <Heart className={favorite ? 'fill-gold text-gold' : ''} />
         </Button>
         {vehicle.featured ? (
-          <Badge className="absolute left-3 top-3 z-20">{t('vehicle.featured')}</Badge>
+          <Badge className="absolute left-3 top-3 z-20 border-0 bg-gold text-primary-foreground">{t('vehicle.featured')}</Badge>
         ) : null}
       </div>
 
-      <CardHeader className="pt-5">
-        <div className="flex min-w-0 items-start justify-between gap-3 sm:gap-4">
+      <div className="space-y-4 p-5">
+        <div className="flex min-w-0 items-start justify-between gap-3">
           <div className="min-w-0">
-            <CardTitle className="text-base break-words sm:text-lg">
-              <Link to={`/vehicle/${vehicle.id}`} className="hover:underline">{vehicle.name}</Link>
-            </CardTitle>
-            <p className="mt-1 text-sm text-muted-foreground">{vehicle.engine} • {vehicle.year}</p>
+            <h3 className="text-base font-semibold tracking-tight sm:text-lg">
+              <Link to={`/vehicle/${vehicle.id}`} className="hover:text-gold">{vehicle.name}</Link>
+            </h3>
+            <p className="mt-1 text-sm text-muted-foreground">{vehicle.brand} · {vehicle.year}</p>
           </div>
-          <span className="shrink-0 text-sm font-semibold text-gold">{formatPrice(vehicle.price, locale)}</span>
+          <p className="shrink-0 font-display text-lg font-semibold tracking-tight">{formatPrice(vehicle.price, locale)}</p>
         </div>
-      </CardHeader>
 
-      <CardContent className="grid grid-cols-2 gap-x-4 gap-y-2 border-y py-4 text-xs text-muted-foreground">
-        <span>{vehicle.power}</span>
-        <span>{vehicle.transmission}</span>
-        <span>{Number(vehicle.mileage || 0).toLocaleString(locale)} km</span>
-        <span>{vehicle.location}</span>
-      </CardContent>
+        <div className="flex flex-wrap gap-2 border-t border-border/70 pt-4">
+          <Badge variant="secondary" className="rounded-[6px] font-normal">{vehicle.power}</Badge>
+          <Badge variant="secondary" className="rounded-[6px] font-normal">{Number(vehicle.mileage || 0).toLocaleString(locale)} km</Badge>
+          <Badge variant="secondary" className="rounded-[6px] font-normal">{vehicle.location}</Badge>
+        </div>
 
-      <CardFooter className="flex-col items-stretch gap-3 bg-transparent sm:flex-row sm:items-center sm:justify-between">
-        <Button variant="link" className="justify-start px-0" asChild>
-          <Link to={`/vehicle/${vehicle.id}`}>
-            {t('vehicle.seeVehicle')} <ArrowRight />
-          </Link>
-        </Button>
-        <Button size="sm" className="w-full sm:w-auto" asChild>
-          <Link to={`/vehicle/${vehicle.id}`}>{t('vehicle.reserve')}</Link>
-        </Button>
-      </CardFooter>
-    </Card>
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+          <Button variant="link" className="h-auto justify-start px-0" asChild>
+            <Link to={`/vehicle/${vehicle.id}`}>
+              {t('vehicle.seeVehicle')} <ArrowRight />
+            </Link>
+          </Button>
+          <Button size="sm" className="w-full sm:w-auto" asChild>
+            <Link to={`/vehicle/${vehicle.id}`}>{t('vehicle.reserve')}</Link>
+          </Button>
+        </div>
+      </div>
+    </article>
   )
 }

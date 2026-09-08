@@ -13,7 +13,8 @@ import {
   writeStorage,
 } from '../lib/storage'
 import supabase from '../lib/supabaseClient'
-import { getProfile, listProfiles, upsertProfile } from '../lib/supabaseApi'
+import { SITE } from '../lib/config'
+import { getProfile, listProfiles, upsertProfile, updateProfileStatus, deleteProfile } from '../lib/supabaseApi'
 
 const AuthContext = createContext(null)
 
@@ -27,7 +28,13 @@ function sanitizeUser(record) {
     name: record.user_metadata?.name || record.name || null,
     email: record.email,
     role: record.role || record.user_metadata?.role || 'user',
+    status: record.status || 'active',
+    createdAt: record.createdAt || record.created_at || null,
   }
+}
+
+function isAccountBlocked(status) {
+  return status === 'suspended' || status === 'deleted'
 }
 
 function isAdminEmail(email) {
@@ -58,10 +65,13 @@ async function hydrateUser(authUser, forceRole) {
   if (isAdminEmail(authUser.email)) role = 'admin'
 
   let name = authUser.user_metadata?.name || null
+  let status = 'active'
   if (supabase) {
     const profile = await getProfile(authUser.id)
+    if (isAccountBlocked(profile.data?.status)) return null
     if (profile.data?.role === 'admin') role = 'admin'
     if (profile.data?.name) name = profile.data.name
+    if (profile.data?.status) status = profile.data.status
     await upsertProfile({
       id: authUser.id,
       email: authUser.email,
@@ -74,6 +84,7 @@ async function hydrateUser(authUser, forceRole) {
     email: authUser.email,
     name: name || (role === 'admin' ? 'Admin' : authUser.email),
     role,
+    status,
   }
 }
 
@@ -148,7 +159,16 @@ export function AuthProvider({ children }) {
       if (supabase) {
         const { data, error } = await supabase.auth.signInWithPassword({ email, password })
         if (!error && data?.user) {
+          const profile = await getProfile(data.user.id)
+          if (isAccountBlocked(profile.data?.status)) {
+            await supabase.auth.signOut()
+            return { ok: false, error: profile.data?.status === 'deleted' ? 'accountDeleted' : 'accountSuspended' }
+          }
           const hydrated = await hydrateUser(data.user, adminAttempt ? 'admin' : undefined)
+          if (!hydrated) {
+            await supabase.auth.signOut()
+            return { ok: false, error: 'accountSuspended' }
+          }
           persistSession(hydrated)
           return { ok: true, user: hydrated }
         }
@@ -197,6 +217,9 @@ export function AuthProvider({ children }) {
         (item) => item.email.toLowerCase() === email && item.password === password,
       )
       if (!found) return { ok: false, error: 'wrongCredentials' }
+      if (isAccountBlocked(found.status)) {
+        return { ok: false, error: found.status === 'deleted' ? 'accountDeleted' : 'accountSuspended' }
+      }
 
       const safe = sanitizeUser(found)
       persistSession(safe)
@@ -229,7 +252,10 @@ export function AuthProvider({ children }) {
           const { data, error } = await supabase.auth.signUp({
             email,
             password,
-            options: { data: { name, role: 'user' } },
+            options: {
+              data: { name, role: 'user' },
+              emailRedirectTo: `${SITE.url}/auth/callback`,
+            },
           })
 
           if (error) {
@@ -238,7 +264,7 @@ export function AuthProvider({ children }) {
           }
 
           if (data.user && !data.session) {
-            return { ok: false, error: 'confirmEmail' }
+            return { ok: true, needsEmailConfirmation: true, email }
           }
 
           const hydrated = await hydrateUser(data.user || {
@@ -286,6 +312,22 @@ export function AuthProvider({ children }) {
 
   const setUser = useCallback((next) => persistSession(next), [persistSession])
 
+  const suspendUser = useCallback(async (userId) => {
+    const target = users.find((item) => item.id === userId)
+    const nextStatus = target?.status === 'suspended' ? 'active' : 'suspended'
+    const result = await updateProfileStatus(userId, nextStatus)
+    if (!result.ok) return result
+    await refreshUsers()
+    return result
+  }, [users, refreshUsers])
+
+  const removeUser = useCallback(async (userId) => {
+    const result = await deleteProfile(userId)
+    if (!result.ok) return result
+    await refreshUsers()
+    return result
+  }, [refreshUsers])
+
   const value = useMemo(
     () => ({
       user,
@@ -297,8 +339,11 @@ export function AuthProvider({ children }) {
       register,
       logout,
       setUser,
+      refreshUsers,
+      suspendUser,
+      removeUser,
     }),
-    [user, users, login, loginAdmin, register, logout, setUser],
+    [user, users, login, loginAdmin, register, logout, setUser, refreshUsers, suspendUser, removeUser],
   )
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
