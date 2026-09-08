@@ -8,6 +8,7 @@ export const STORAGE_KEYS = {
   contacts: "luxusauto.contacts",
   language: "luxusauto.language.v2",
   favorites: (userId) => `luxusauto.favorites.${userId}`,
+  pendingVerification: "luxusauto.pendingVerification",
 };
 
 export function createId(prefix = "id") {

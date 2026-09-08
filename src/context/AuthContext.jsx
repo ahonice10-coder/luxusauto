@@ -21,8 +21,19 @@ const AuthContext = createContext(null)
 const ADMIN_EMAIL = (import.meta.env.VITE_ADMIN_EMAIL || '').trim().toLowerCase()
 const ADMIN_PASSWORD = import.meta.env.VITE_ADMIN_PASSWORD || ''
 
+function isEmailVerified(authUser) {
+  if (!authUser) return false
+  return Boolean(authUser.email_confirmed_at || authUser.confirmed_at)
+}
+
 function sanitizeUser(record) {
   if (!record) return null
+  let emailVerified = true
+  if (record.emailVerified !== undefined) {
+    emailVerified = Boolean(record.emailVerified)
+  } else if (record.email_confirmed_at || record.confirmed_at) {
+    emailVerified = isEmailVerified(record)
+  }
   return {
     id: record.id,
     name: record.user_metadata?.name || record.name || null,
@@ -30,6 +41,7 @@ function sanitizeUser(record) {
     role: record.role || record.user_metadata?.role || 'user',
     status: record.status || 'active',
     createdAt: record.createdAt || record.created_at || null,
+    emailVerified,
   }
 }
 
@@ -85,6 +97,7 @@ async function hydrateUser(authUser, forceRole) {
     name: name || (role === 'admin' ? 'Admin' : authUser.email),
     role,
     status,
+    emailVerified: isEmailVerified(authUser),
   }
 }
 
@@ -100,6 +113,7 @@ export function AuthProvider({ children }) {
       name: nextUser.name,
       email: nextUser.email,
       role: nextUser.role || 'user',
+      emailVerified: nextUser.emailVerified !== false,
     } : null
     setUserState(safe)
     writeStorage(STORAGE_KEYS.session, safe)
@@ -128,16 +142,22 @@ export function AuthProvider({ children }) {
 
     const applySession = async (sessionUser) => {
       if (!mounted || !sessionUser) return
+      if (!isAdminEmail(sessionUser.email) && !isEmailVerified(sessionUser)) {
+        await supabase.auth.signOut()
+        if (mounted) persistSession(null)
+        return
+      }
       const hydrated = await hydrateUser(sessionUser)
       if (mounted) persistSession(hydrated)
     }
 
-    supabase.auth.getSession().then(({ data }) => {
-      if (data?.session?.user) applySession(data.session.user)
+    supabase.auth.getSession().then(async ({ data }) => {
+      if (data?.session?.user) await applySession(data.session.user)
     })
 
     const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
       if (session?.user) applySession(session.user)
+      else if (mounted) persistSession(null)
     })
 
     return () => {
@@ -159,6 +179,10 @@ export function AuthProvider({ children }) {
       if (supabase) {
         const { data, error } = await supabase.auth.signInWithPassword({ email, password })
         if (!error && data?.user) {
+          if (!adminAttempt && !isEmailVerified(data.user)) {
+            await supabase.auth.signOut()
+            return { ok: false, error: 'confirmEmail', email }
+          }
           const profile = await getProfile(data.user.id)
           if (isAccountBlocked(profile.data?.status)) {
             await supabase.auth.signOut()
@@ -222,6 +246,9 @@ export function AuthProvider({ children }) {
       }
 
       const safe = sanitizeUser(found)
+      if (safe.emailVerified === false) {
+        return { ok: false, error: 'confirmEmail', email }
+      }
       persistSession(safe)
       return { ok: true, user: safe }
     },
@@ -263,17 +290,16 @@ export function AuthProvider({ children }) {
             return { ok: false, error: mapSignUpError(error), detail: error.message }
           }
 
-          if (data.user && !data.session) {
+          if (data.session) {
+            await supabase.auth.signOut()
+          }
+
+          if (data.user) {
+            writeStorage(STORAGE_KEYS.pendingVerification, { email, createdAt: Date.now() })
             return { ok: true, needsEmailConfirmation: true, email }
           }
 
-          const hydrated = await hydrateUser(data.user || {
-            id: data.user?.id,
-            email,
-            user_metadata: { name, role: 'user' },
-          })
-          persistSession(hydrated)
-          return { ok: true, user: hydrated }
+          return { ok: false, error: 'serverError' }
         } catch (caught) {
           console.error('[auth] register', caught)
           return { ok: false, error: 'serverError', detail: caught?.message }
@@ -285,19 +311,100 @@ export function AuthProvider({ children }) {
         return { ok: false, error: 'emailExists' }
       }
 
-      const record = {
-        id: createId('u'),
-        name,
+      const code = String(Math.floor(100000 + Math.random() * 900000))
+      writeStorage(STORAGE_KEYS.pendingVerification, {
         email,
+        name,
         password,
-        role: 'user',
-      }
-      writeStorage(STORAGE_KEYS.users, [record, ...stored])
-      persistSession(sanitizeUser(record))
-      return { ok: true, user: sanitizeUser(record) }
+        code,
+        createdAt: Date.now(),
+      })
+
+      return { ok: true, needsEmailConfirmation: true, email }
     },
     [persistSession],
   )
+
+  const verifySignupOtp = useCallback(async (email, token) => {
+    const normalizedEmail = String(email || '').trim().toLowerCase()
+    const otp = String(token || '').replace(/\D/g, '').trim()
+    if (!normalizedEmail || otp.length < 6) {
+      return { ok: false, error: 'invalidCode' }
+    }
+
+    if (supabase) {
+      const { data, error } = await supabase.auth.verifyOtp({
+        email: normalizedEmail,
+        token: otp,
+        type: 'signup',
+      })
+      if (error) {
+        const fallback = await supabase.auth.verifyOtp({
+          email: normalizedEmail,
+          token: otp,
+          type: 'email',
+        })
+        if (fallback.error) {
+          return { ok: false, error: 'invalidCode', detail: error.message }
+        }
+        const hydrated = await hydrateUser(fallback.data.user)
+        if (!hydrated) return { ok: false, error: 'accountSuspended' }
+        writeStorage(STORAGE_KEYS.pendingVerification, null)
+        persistSession(hydrated)
+        return { ok: true, user: hydrated }
+      }
+      const hydrated = await hydrateUser(data.user)
+      if (!hydrated) return { ok: false, error: 'accountSuspended' }
+      writeStorage(STORAGE_KEYS.pendingVerification, null)
+      persistSession(hydrated)
+      return { ok: true, user: hydrated }
+    }
+
+    const pending = readStorage(STORAGE_KEYS.pendingVerification, null)
+    if (!pending || pending.email !== normalizedEmail || pending.code !== otp) {
+      return { ok: false, error: 'invalidCode' }
+    }
+
+    const record = {
+      id: createId('u'),
+      name: pending.name,
+      email: normalizedEmail,
+      password: pending.password,
+      role: 'user',
+      emailVerified: true,
+    }
+    const stored = loadUsers()
+    writeStorage(STORAGE_KEYS.users, [record, ...stored])
+    writeStorage(STORAGE_KEYS.pendingVerification, null)
+    const safe = sanitizeUser(record)
+    persistSession(safe)
+    return { ok: true, user: safe }
+  }, [persistSession])
+
+  const resendSignupOtp = useCallback(async (email) => {
+    const normalizedEmail = String(email || '').trim().toLowerCase()
+    if (!normalizedEmail) return { ok: false, error: 'serverError' }
+
+    if (supabase) {
+      const { error } = await supabase.auth.resend({
+        type: 'signup',
+        email: normalizedEmail,
+        options: {
+          emailRedirectTo: `${SITE.url}/auth/callback`,
+        },
+      })
+      if (error) return { ok: false, error: 'tooManyRequests', detail: error.message }
+      return { ok: true }
+    }
+
+    const pending = readStorage(STORAGE_KEYS.pendingVerification, null)
+    if (!pending || pending.email !== normalizedEmail) {
+      return { ok: false, error: 'serverError' }
+    }
+    const code = String(Math.floor(100000 + Math.random() * 900000))
+    writeStorage(STORAGE_KEYS.pendingVerification, { ...pending, code, createdAt: Date.now() })
+    return { ok: true }
+  }, [])
 
   const logout = useCallback(async () => {
     if (supabase) {
@@ -332,18 +439,20 @@ export function AuthProvider({ children }) {
     () => ({
       user,
       users,
-      isAuthenticated: Boolean(user),
+      isAuthenticated: Boolean(user) && user?.emailVerified !== false,
       isAdmin: user?.role === 'admin',
       login,
       loginAdmin,
       register,
+      verifySignupOtp,
+      resendSignupOtp,
       logout,
       setUser,
       refreshUsers,
       suspendUser,
       removeUser,
     }),
-    [user, users, login, loginAdmin, register, logout, setUser, refreshUsers, suspendUser, removeUser],
+    [user, users, login, loginAdmin, register, verifySignupOtp, resendSignupOtp, logout, setUser, refreshUsers, suspendUser, removeUser],
   )
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>

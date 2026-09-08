@@ -22,6 +22,9 @@ export default function LoginPage() {
 
   if (isAuthenticated) {
     const fallback = user?.role === 'admin' ? '/admin' : '/dashboard'
+    if (user?.emailVerified === false) {
+      return <Navigate to="/register" replace />
+    }
     return <Navigate to={location.state?.from || fallback} replace />
   }
 
@@ -35,6 +38,10 @@ export default function LoginPage() {
     setError('')
     const result = await login(form)
     if (!result.ok) {
+      if (result.error === 'confirmEmail' && result.email) {
+        navigate('/register', { state: { pendingEmail: result.email }, replace: true })
+        return
+      }
       setError(t(`auth.${result.error}`))
       return
     }

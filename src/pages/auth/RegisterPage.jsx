@@ -1,8 +1,9 @@
-import { Link, Navigate, useNavigate } from 'react-router-dom'
+import { useEffect, useRef, useState } from 'react'
+import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../../context/AuthContext'
 import { useLanguage } from '../../i18n/LanguageContext'
 import { useToast } from '../../context/ToastContext'
-import { useState } from 'react'
+import { readStorage, STORAGE_KEYS } from '../../lib/storage'
 import { Seo } from '../../components/Seo'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
@@ -12,7 +13,14 @@ import { Alert, AlertDescription } from '@/components/ui/alert'
 
 export default function RegisterPage() {
   const navigate = useNavigate()
-  const { register, isAuthenticated, user } = useAuth()
+  const location = useLocation()
+  const {
+    register,
+    verifySignupOtp,
+    resendSignupOtp,
+    isAuthenticated,
+    user,
+  } = useAuth()
   const { t } = useLanguage()
   const { toast } = useToast()
   const [form, setForm] = useState({
@@ -23,9 +31,44 @@ export default function RegisterPage() {
   })
   const [error, setError] = useState('')
   const [submitting, setSubmitting] = useState(false)
-  const [pendingEmail, setPendingEmail] = useState('')
+  const [pendingEmail, setPendingEmail] = useState(location.state?.pendingEmail || '')
+  const [otpCode, setOtpCode] = useState('')
+  const [resendCooldown, setResendCooldown] = useState(0)
+  const cooldownRef = useRef(null)
 
-  if (isAuthenticated) {
+  useEffect(() => () => {
+    if (cooldownRef.current) window.clearInterval(cooldownRef.current)
+  }, [])
+
+  useEffect(() => {
+    if (location.state?.pendingEmail) {
+      setPendingEmail(location.state.pendingEmail)
+      navigate(location.pathname, { replace: true, state: {} })
+    }
+  }, [location.pathname, location.state, navigate])
+
+  useEffect(() => {
+    const pending = readStorage(STORAGE_KEYS.pendingVerification, null)
+    if (pending?.email && !pendingEmail) {
+      setPendingEmail(pending.email)
+    }
+  }, [pendingEmail])
+
+  const startResendCooldown = () => {
+    setResendCooldown(60)
+    if (cooldownRef.current) window.clearInterval(cooldownRef.current)
+    cooldownRef.current = window.setInterval(() => {
+      setResendCooldown((current) => {
+        if (current <= 1) {
+          window.clearInterval(cooldownRef.current)
+          return 0
+        }
+        return current - 1
+      })
+    }, 1000)
+  }
+
+  if (isAuthenticated && user?.emailVerified !== false) {
     return (
       <Navigate to={user?.role === 'admin' ? '/admin' : '/dashboard'} replace />
     )
@@ -64,10 +107,46 @@ export default function RegisterPage() {
     }
     if (result.needsEmailConfirmation) {
       setPendingEmail(result.email || form.email)
+      setOtpCode('')
+      startResendCooldown()
       return
     }
     toast(t('auth.accountCreated'), 'success')
     navigate('/dashboard', { replace: true })
+  }
+
+  const handleVerifyOtp = async (event) => {
+    event.preventDefault()
+    if (submitting || !pendingEmail) return
+    const token = otpCode.replace(/\D/g, '').trim()
+    if (token.length < 6) {
+      setError(t('auth.invalidCode'))
+      return
+    }
+    setError('')
+    setSubmitting(true)
+    const result = await verifySignupOtp(pendingEmail, token)
+    setSubmitting(false)
+    if (!result.ok) {
+      setError(t(`auth.${result.error || 'invalidCode'}`))
+      return
+    }
+    toast(t('auth.codeVerified'), 'success')
+    navigate('/dashboard', { replace: true })
+  }
+
+  const handleResend = async () => {
+    if (!pendingEmail || resendCooldown > 0 || submitting) return
+    setError('')
+    setSubmitting(true)
+    const result = await resendSignupOtp(pendingEmail)
+    setSubmitting(false)
+    if (!result.ok) {
+      setError(t(`auth.${result.error || 'serverError'}`))
+      return
+    }
+    toast(t('auth.codeResent'), 'success')
+    startResendCooldown()
   }
 
   if (pendingEmail) {
@@ -78,14 +157,54 @@ export default function RegisterPage() {
           <CardHeader className="text-center">
             <CardTitle className="text-2xl sm:text-3xl">{t('auth.confirmEmailSentTitle')}</CardTitle>
           </CardHeader>
-          <CardContent className="space-y-4 text-center">
-            <p className="text-sm leading-relaxed text-muted-foreground">
-              {t('auth.confirmEmailSent').replace('{email}', pendingEmail)}
+          <CardContent>
+            <p className="mb-6 text-center text-sm leading-relaxed text-muted-foreground">
+              {t('auth.confirmCodeSent').replace('{email}', pendingEmail)}
             </p>
-            <p className="text-xs text-muted-foreground">{t('auth.checkSpam')}</p>
-            <Button asChild className="w-full" size="lg">
-              <Link to="/login">{t('nav.login')}</Link>
-            </Button>
+            <form onSubmit={handleVerifyOtp} className="space-y-4">
+              <div className="space-y-2">
+                <Label htmlFor="register-otp">{t('auth.confirmationCode')}</Label>
+                <Input
+                  id="register-otp"
+                  inputMode="numeric"
+                  autoComplete="one-time-code"
+                  maxLength={6}
+                  value={otpCode}
+                  onChange={(event) => {
+                    setOtpCode(event.target.value.replace(/\D/g, '').slice(0, 6))
+                    setError('')
+                  }}
+                  placeholder="000000"
+                  className="h-11 text-center text-lg tracking-[0.35em]"
+                  required
+                />
+              </div>
+              {error ? (
+                <Alert variant="destructive">
+                  <AlertDescription>{error}</AlertDescription>
+                </Alert>
+              ) : null}
+              <Button type="submit" className="w-full" size="lg" disabled={submitting}>
+                {submitting ? t('common.loading') : t('auth.verifyCode')}
+              </Button>
+            </form>
+            <p className="mt-4 text-center text-xs text-muted-foreground">{t('auth.checkSpam')}</p>
+            <div className="mt-6 flex flex-col gap-3">
+              <Button
+                type="button"
+                variant="outline"
+                className="w-full"
+                disabled={resendCooldown > 0 || submitting}
+                onClick={handleResend}
+              >
+                {resendCooldown > 0
+                  ? t('auth.resendCodeWait').replace('{seconds}', String(resendCooldown))
+                  : t('auth.resendCode')}
+              </Button>
+              <Button asChild variant="ghost" className="w-full">
+                <Link to="/login">{t('nav.login')}</Link>
+              </Button>
+            </div>
           </CardContent>
         </Card>
       </div>
