@@ -4,6 +4,8 @@ dist-ssr
 .env
 .env.local
 .env.*.local
+supabase/.env
+supabase/.temp
 *.log
 .DS_Store
 coverage

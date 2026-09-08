@@ -14,6 +14,7 @@ import {
 } from '../lib/storage'
 import supabase from '../lib/supabaseClient'
 import { SITE } from '../lib/config'
+import { sendSignupConfirmationViaResend } from '../lib/authEmail'
 import { getProfile, listProfiles, upsertProfile, updateProfileStatus, deleteProfile } from '../lib/supabaseApi'
 
 const AuthContext = createContext(null)
@@ -69,6 +70,10 @@ function mapSignUpError(error) {
 
 async function dispatchSignupConfirmationEmail(email) {
   if (!supabase) return { ok: true }
+
+  const viaResend = await sendSignupConfirmationViaResend(email)
+  if (viaResend.ok) return { ok: true }
+
   const { error } = await supabase.auth.resend({
     type: 'signup',
     email,
@@ -78,7 +83,11 @@ async function dispatchSignupConfirmationEmail(email) {
   })
   if (error) {
     console.error('[auth] resend signup', error)
-    return { ok: false, error }
+    return {
+      ok: false,
+      error,
+      detail: viaResend.detail || error.message,
+    }
   }
   return { ok: true }
 }
@@ -316,17 +325,14 @@ export function AuthProvider({ children }) {
           }
 
           if (data.user) {
-            const isNewSignup = (data.user.identities?.length ?? 0) > 0
-            if (!isNewSignup) {
-              const sent = await dispatchSignupConfirmationEmail(email)
-              if (!sent.ok) {
-                return {
-                  ok: false,
-                  error: /rate limit|too many|429/i.test(String(sent.error?.message || ''))
-                    ? 'tooManyRequests'
-                    : 'emailNotSent',
-                  detail: sent.error?.message,
-                }
+            const sent = await dispatchSignupConfirmationEmail(email)
+            if (!sent.ok) {
+              return {
+                ok: false,
+                error: /rate limit|too many|429/i.test(String(sent.error?.message || sent.detail || ''))
+                  ? 'tooManyRequests'
+                  : 'emailNotSent',
+                detail: sent.detail || sent.error?.message,
               }
             }
 

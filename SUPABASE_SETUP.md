@@ -23,6 +23,27 @@ Site URL : `https://www.luxus-auto.fr` · Redirect URLs : `https://www.luxus-aut
 
 Sans SMTP custom, Supabase n’envoie que ~4 e-mails/heure et ils arrivent souvent en spam ou pas du tout.
 
+### Envoi des codes OTP via Resend (recommandé)
+
+L’app appelle l’Edge Function **`resend-signup-code`** après chaque inscription. Elle génère le code OTP Supabase et l’envoie **directement via l’API Resend** (sans passer par le SMTP Supabase).
+
+**Une seule fois**, depuis le dossier du projet (CLI Supabase installée et connectée) :
+
+```bash
+supabase link --project-ref kawiwwhtbmbpmqcbolyr
+
+supabase secrets set \
+  RESEND_API_KEY=re_xxxxxxxx \
+  RESEND_FROM="LuxusAuto <contact@luxus-auto.fr>" \
+  SITE_URL=https://www.luxus-auto.fr
+
+supabase functions deploy resend-signup-code
+```
+
+Vérifier dans **Resend → Logs** qu’un e-mail part bien lors d’une inscription test.
+
+Variables automatiques côté Supabase : `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`.
+
 Se connecter une fois via `/admin/login`, puis :
 
 ```sql

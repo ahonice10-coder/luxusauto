@@ -1,0 +1,4 @@
+# Edge Functions — voir SUPABASE_SETUP.md pour le déploiement.
+
+[functions.resend-signup-code]
+verify_jwt = true
