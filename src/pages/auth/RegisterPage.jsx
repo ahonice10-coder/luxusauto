@@ -3,7 +3,7 @@ import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../../context/AuthContext'
 import { useLanguage } from '../../i18n/LanguageContext'
 import { useToast } from '../../context/ToastContext'
-import { readStorage, STORAGE_KEYS } from '../../lib/storage'
+import { writeStorage, STORAGE_KEYS } from '../../lib/storage'
 import { Seo } from '../../components/Seo'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
@@ -11,9 +11,28 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 
+function resolveRegisterStep(location) {
+  if (location.state?.fresh) {
+    return { step: 'form', email: '' }
+  }
+  if (location.state?.verifyEmail && location.state?.pendingEmail) {
+    return { step: 'verify', email: location.state.pendingEmail }
+  }
+  try {
+    const savedEmail = sessionStorage.getItem(STORAGE_KEYS.pendingVerification)
+    if (savedEmail) {
+      return { step: 'verify', email: savedEmail }
+    }
+  } catch {
+    // ignore
+  }
+  return { step: 'form', email: '' }
+}
+
 export default function RegisterPage() {
   const navigate = useNavigate()
   const location = useLocation()
+  const initial = resolveRegisterStep(location)
   const {
     register,
     verifySignupOtp,
@@ -31,7 +50,8 @@ export default function RegisterPage() {
   })
   const [error, setError] = useState('')
   const [submitting, setSubmitting] = useState(false)
-  const [pendingEmail, setPendingEmail] = useState(location.state?.pendingEmail || '')
+  const [step, setStep] = useState(initial.step)
+  const [pendingEmail, setPendingEmail] = useState(initial.email)
   const [otpCode, setOtpCode] = useState('')
   const [resendCooldown, setResendCooldown] = useState(0)
   const cooldownRef = useRef(null)
@@ -41,18 +61,36 @@ export default function RegisterPage() {
   }, [])
 
   useEffect(() => {
-    if (location.state?.pendingEmail) {
+    if (location.state?.fresh) {
+      writeStorage(STORAGE_KEYS.pendingVerification, null)
+      try { sessionStorage.removeItem(STORAGE_KEYS.pendingVerification) } catch { /* ignore */ }
+      setStep('form')
+      setPendingEmail('')
+      setOtpCode('')
+      setError('')
+      navigate(location.pathname, { replace: true, state: {} })
+      return
+    }
+    if (location.state?.verifyEmail && location.state?.pendingEmail) {
+      setStep('verify')
       setPendingEmail(location.state.pendingEmail)
+      setOtpCode('')
+      setError('')
+      try {
+        sessionStorage.setItem(STORAGE_KEYS.pendingVerification, location.state.pendingEmail)
+      } catch { /* ignore */ }
       navigate(location.pathname, { replace: true, state: {} })
     }
   }, [location.pathname, location.state, navigate])
 
-  useEffect(() => {
-    const pending = readStorage(STORAGE_KEYS.pendingVerification, null)
-    if (pending?.email && !pendingEmail) {
-      setPendingEmail(pending.email)
-    }
-  }, [pendingEmail])
+  const showSignupForm = () => {
+    writeStorage(STORAGE_KEYS.pendingVerification, null)
+    try { sessionStorage.removeItem(STORAGE_KEYS.pendingVerification) } catch { /* ignore */ }
+    setStep('form')
+    setPendingEmail('')
+    setOtpCode('')
+    setError('')
+  }
 
   const startResendCooldown = () => {
     setResendCooldown(60)
@@ -106,7 +144,10 @@ export default function RegisterPage() {
       return
     }
     if (result.needsEmailConfirmation) {
-      setPendingEmail(result.email || form.email)
+      const email = result.email || form.email
+      try { sessionStorage.setItem(STORAGE_KEYS.pendingVerification, email) } catch { /* ignore */ }
+      setStep('verify')
+      setPendingEmail(email)
       setOtpCode('')
       startResendCooldown()
       return
@@ -132,6 +173,7 @@ export default function RegisterPage() {
       return
     }
     toast(t('auth.codeVerified'), 'success')
+    try { sessionStorage.removeItem(STORAGE_KEYS.pendingVerification) } catch { /* ignore */ }
     navigate('/dashboard', { replace: true })
   }
 
@@ -149,7 +191,7 @@ export default function RegisterPage() {
     startResendCooldown()
   }
 
-  if (pendingEmail) {
+  if (step === 'verify' && pendingEmail) {
     return (
       <div className="flex min-h-[80dvh] items-center justify-center px-4 py-10 sm:px-5 sm:py-16">
         <Seo title={t('auth.emailConfirmation')} />
@@ -201,9 +243,15 @@ export default function RegisterPage() {
                   ? t('auth.resendCodeWait').replace('{seconds}', String(resendCooldown))
                   : t('auth.resendCode')}
               </Button>
-              <Button asChild variant="ghost" className="w-full">
-                <Link to="/login">{t('nav.login')}</Link>
+              <Button type="button" variant="ghost" className="w-full" onClick={showSignupForm}>
+                {t('auth.createAnotherAccount')}
               </Button>
+              <p className="text-center text-sm text-muted-foreground">
+                {t('auth.alreadyHave')}{' '}
+                <Link to="/login" className="font-medium text-foreground underline-offset-4 hover:underline">
+                  {t('nav.login')}
+                </Link>
+              </p>
             </div>
           </CardContent>
         </Card>

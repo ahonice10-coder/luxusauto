@@ -39,7 +39,10 @@ export default function LoginPage() {
     const result = await login(form)
     if (!result.ok) {
       if (result.error === 'confirmEmail' && result.email) {
-        navigate('/register', { state: { pendingEmail: result.email }, replace: true })
+        navigate('/register', {
+          state: { verifyEmail: true, pendingEmail: result.email },
+          replace: true,
+        })
         return
       }
       setError(t(`auth.${result.error}`))
@@ -110,7 +113,11 @@ export default function LoginPage() {
 
           <p className="mt-6 text-center text-sm text-muted-foreground">
             {t('auth.noAccount')}{' '}
-            <Link to="/register" className="font-medium text-foreground underline-offset-4 hover:underline">
+            <Link
+              to="/register"
+              state={{ fresh: true }}
+              className="font-medium text-foreground underline-offset-4 hover:underline"
+            >
               {t('auth.createAccount')}
             </Link>
           </p>

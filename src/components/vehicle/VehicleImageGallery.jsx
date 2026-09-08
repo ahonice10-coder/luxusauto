@@ -12,7 +12,7 @@ import {
 import { cn } from '@/lib/utils'
 
 const actionPillClass =
-  'inline-flex items-center gap-2 rounded-full border border-primary/35 bg-background/90 px-4 py-2 text-sm font-medium text-foreground backdrop-blur-sm transition-colors hover:bg-background'
+  'inline-flex items-center gap-1.5 rounded-full border border-primary/35 bg-background/90 px-2.5 py-1.5 text-xs font-medium text-foreground backdrop-blur-sm transition-colors hover:bg-background sm:gap-2 sm:px-4 sm:py-2 sm:text-sm'
 
 export function VehicleImageGallery({
   images = [],
@@ -139,7 +139,7 @@ export function VehicleImageGallery({
             </>
           ) : null}
 
-          <div className="absolute bottom-3 left-3 z-10 flex flex-wrap gap-2">
+          <div className="absolute bottom-3 left-3 right-14 z-10 flex flex-wrap gap-1.5 sm:gap-2 sm:right-3">
             {hasMultiple ? (
               <button type="button" className={actionPillClass} onClick={() => setGalleryOpen(true)}>
                 <LayoutGrid size={16} aria-hidden="true" />

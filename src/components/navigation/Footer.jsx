@@ -56,7 +56,7 @@ export function Footer() {
             ) : (
               <>
                 <li><Link className="transition-colors hover:text-sidebar-foreground" to="/login">{t('nav.login')}</Link></li>
-                <li><Link className="transition-colors hover:text-sidebar-foreground" to="/register">{t('nav.createAccount')}</Link></li>
+                <li><Link className="transition-colors hover:text-sidebar-foreground" to="/register" state={{ fresh: true }}>{t('nav.createAccount')}</Link></li>
               </>
             )}
           </ul>

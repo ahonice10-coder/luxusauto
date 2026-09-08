@@ -11,7 +11,11 @@ export function UserRoute() {
     return (
       <Navigate
         to={pending?.email ? '/register' : '/login'}
-        state={{ from: location.pathname, pendingEmail: pending?.email }}
+        state={{
+          from: location.pathname,
+          verifyEmail: Boolean(pending?.email),
+          pendingEmail: pending?.email,
+        }}
         replace
       />
     )

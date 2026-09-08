@@ -69,13 +69,14 @@ export default function VehiclesPage() {
         kicker={t('vehicles.marketplace')}
         title={title}
         action={(
-          <div className="flex flex-wrap gap-2">
+          <div className="flex w-full gap-2 overflow-x-auto pb-1 scrollbar-none sm:flex-wrap sm:overflow-visible sm:pb-0">
             {['all', 'new', 'used'].map((option) => (
               <Button
                 key={option}
                 type="button"
                 variant={selectedFilter === option ? 'default' : 'outline'}
                 size="sm"
+                className="shrink-0"
                 onClick={() => setFilter(option)}
                 aria-pressed={selectedFilter === option}
               >
@@ -129,7 +130,7 @@ export default function VehiclesPage() {
           )}
         />
       ) : (
-        <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3 md:gap-8">
+        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 md:gap-8">
           {filteredVehicles.map((vehicle) => (
             <VehicleCard key={vehicle.id} vehicle={vehicle} />
           ))}

@@ -98,20 +98,20 @@ export default function HomePage() {
                 <Link to="/vehicles/new">{t('home.newVehicles')}</Link>
               </Button>
             </div>
-            <dl className="mt-10 grid grid-cols-3 gap-4 border-t border-border/80 pt-8">
-              <div>
-                <dt className="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">{t('nav.vehicles')}</dt>
-                <dd className="mt-1 font-display text-2xl font-semibold tracking-tight">{vehicles.length}+</dd>
+            <dl className="mt-10 grid grid-cols-3 gap-2 border-t border-border/80 pt-8 sm:gap-4">
+              <div className="min-w-0">
+                <dt className="truncate text-[10px] font-semibold uppercase tracking-[0.12em] text-muted-foreground sm:text-[11px] sm:tracking-[0.16em]">{t('nav.vehicles')}</dt>
+                <dd className="mt-1 font-display text-xl font-semibold tracking-tight sm:text-2xl">{vehicles.length}+</dd>
               </div>
-              <div>
-                <dt className="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">{t('nav.new')}</dt>
-                <dd className="mt-1 font-display text-2xl font-semibold tracking-tight">
+              <div className="min-w-0">
+                <dt className="truncate text-[10px] font-semibold uppercase tracking-[0.12em] text-muted-foreground sm:text-[11px] sm:tracking-[0.16em]">{t('nav.new')}</dt>
+                <dd className="mt-1 font-display text-xl font-semibold tracking-tight sm:text-2xl">
                   {vehicles.filter((v) => v.category === 'new').length}
                 </dd>
               </div>
-              <div>
-                <dt className="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">{t('nav.used')}</dt>
-                <dd className="mt-1 font-display text-2xl font-semibold tracking-tight">
+              <div className="min-w-0">
+                <dt className="truncate text-[10px] font-semibold uppercase tracking-[0.12em] text-muted-foreground sm:text-[11px] sm:tracking-[0.16em]">{t('nav.used')}</dt>
+                <dd className="mt-1 font-display text-xl font-semibold tracking-tight sm:text-2xl">
                   {vehicles.filter((v) => v.category === 'used').length}
                 </dd>
               </div>

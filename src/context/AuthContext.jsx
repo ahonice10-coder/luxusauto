@@ -67,6 +67,22 @@ function mapSignUpError(error) {
   return 'serverError'
 }
 
+async function dispatchSignupConfirmationEmail(email) {
+  if (!supabase) return { ok: true }
+  const { error } = await supabase.auth.resend({
+    type: 'signup',
+    email,
+    options: {
+      emailRedirectTo: `${SITE.url}/auth/callback`,
+    },
+  })
+  if (error) {
+    console.error('[auth] resend signup', error)
+    return { ok: false, error }
+  }
+  return { ok: true }
+}
+
 function loadUsers() {
   return readStorage(STORAGE_KEYS.users, [])
 }
@@ -290,11 +306,30 @@ export function AuthProvider({ children }) {
             return { ok: false, error: mapSignUpError(error), detail: error.message }
           }
 
+          if (data.user && data.session && isEmailVerified(data.user)) {
+            await supabase.auth.signOut()
+            return { ok: false, error: 'confirmEmailDisabled' }
+          }
+
           if (data.session) {
             await supabase.auth.signOut()
           }
 
           if (data.user) {
+            const isNewSignup = (data.user.identities?.length ?? 0) > 0
+            if (!isNewSignup) {
+              const sent = await dispatchSignupConfirmationEmail(email)
+              if (!sent.ok) {
+                return {
+                  ok: false,
+                  error: /rate limit|too many|429/i.test(String(sent.error?.message || ''))
+                    ? 'tooManyRequests'
+                    : 'emailNotSent',
+                  detail: sent.error?.message,
+                }
+              }
+            }
+
             writeStorage(STORAGE_KEYS.pendingVerification, { email, createdAt: Date.now() })
             return { ok: true, needsEmailConfirmation: true, email }
           }
@@ -386,14 +421,16 @@ export function AuthProvider({ children }) {
     if (!normalizedEmail) return { ok: false, error: 'serverError' }
 
     if (supabase) {
-      const { error } = await supabase.auth.resend({
-        type: 'signup',
-        email: normalizedEmail,
-        options: {
-          emailRedirectTo: `${SITE.url}/auth/callback`,
-        },
-      })
-      if (error) return { ok: false, error: 'tooManyRequests', detail: error.message }
+      const sent = await dispatchSignupConfirmationEmail(normalizedEmail)
+      if (!sent.ok) {
+        return {
+          ok: false,
+          error: /rate limit|too many|429/i.test(String(sent.error?.message || ''))
+            ? 'tooManyRequests'
+            : 'emailNotSent',
+          detail: sent.error?.message,
+        }
+      }
       return { ok: true }
     }
 

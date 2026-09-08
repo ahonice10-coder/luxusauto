@@ -1,5 +1,5 @@
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom'
-import { Bell, Heart, LogOut, Menu, User } from 'lucide-react'
+import { Bell, Heart, LogOut, Menu, MessageSquare, User } from 'lucide-react'
 import { useState } from 'react'
 import { useAuth } from '../../context/AuthContext'
 import { useNotifications } from '../../context/NotificationContext'
@@ -36,7 +36,7 @@ export function Navbar() {
         <div className="flex min-w-0 items-center gap-2 sm:gap-3">
           <Sheet open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
             <SheetTrigger asChild>
-              <Button variant="ghost" size="icon" className="shrink-0 lg:hidden" aria-label="Menu">
+              <Button variant="ghost" size="icon" className="shrink-0 md:hidden" aria-label="Menu">
                 <Menu />
               </Button>
             </SheetTrigger>
@@ -72,6 +72,15 @@ export function Navbar() {
                     <Button variant="ghost" className="justify-start" asChild>
                       <Link to="/favorites" onClick={() => setMobileMenuOpen(false)}>{t('nav.favorites')}</Link>
                     </Button>
+                    <Button variant="ghost" className="justify-start" asChild>
+                      <Link to="/notifications" onClick={() => setMobileMenuOpen(false)}>{t('nav.notifications')}</Link>
+                    </Button>
+                    <Button variant="ghost" className="justify-start" asChild>
+                      <Link to="/messages" onClick={() => setMobileMenuOpen(false)}>{t('nav.messages')}</Link>
+                    </Button>
+                    <Button variant="ghost" className="justify-start" asChild>
+                      <Link to="/profile" onClick={() => setMobileMenuOpen(false)}>{t('nav.profile')}</Link>
+                    </Button>
                   </>
                 ) : null}
                 {isAdmin ? (
@@ -86,7 +95,7 @@ export function Navbar() {
                       <Link to="/login" onClick={() => setMobileMenuOpen(false)}>{t('nav.login')}</Link>
                     </Button>
                     <Button className="mt-1" asChild>
-                      <Link to="/register" onClick={() => setMobileMenuOpen(false)}>{t('nav.createAccount')}</Link>
+                      <Link to="/register" state={{ fresh: true }} onClick={() => setMobileMenuOpen(false)}>{t('nav.createAccount')}</Link>
                     </Button>
                   </>
                 ) : null}
@@ -98,7 +107,7 @@ export function Navbar() {
           </Link>
         </div>
 
-        <nav className="hidden items-center gap-6 lg:flex xl:gap-8" aria-label="Principal">
+        <nav className="hidden items-center gap-4 md:flex lg:gap-6 xl:gap-8" aria-label="Principal">
           <NavLink to="/" end className={navLinkClass}>{t('nav.home')}</NavLink>
           <NavLink
             to="/vehicles"
@@ -120,7 +129,7 @@ export function Navbar() {
                 <Link to="/login">{t('nav.login')}</Link>
               </Button>
               <Button size="sm" className="hidden sm:inline-flex" asChild>
-                <Link to="/register">{t('nav.createAccount')}</Link>
+                <Link to="/register" state={{ fresh: true }}>{t('nav.createAccount')}</Link>
               </Button>
             </>
           ) : isAdmin ? (
@@ -140,12 +149,12 @@ export function Navbar() {
             </>
           ) : (
             <>
-              <Button variant="ghost" size="icon" className="hidden sm:inline-flex" asChild>
+              <Button variant="ghost" size="icon" className="md:hidden" asChild>
                 <NavLink to="/favorites" aria-label={t('nav.favorites')}>
                   <Heart />
                 </NavLink>
               </Button>
-              <Button variant="ghost" size="icon" className="relative hidden sm:inline-flex" asChild>
+              <Button variant="ghost" size="icon" className="relative md:hidden" asChild>
                 <NavLink to="/notifications" aria-label={t('nav.notifications')}>
                   <Bell />
                   {unreadCount > 0 ? (
@@ -153,7 +162,38 @@ export function Navbar() {
                   ) : null}
                 </NavLink>
               </Button>
-              <Button variant="ghost" size="icon" className="hidden sm:inline-flex" asChild>
+              <Button variant="ghost" size="icon" className="hidden md:inline-flex lg:hidden" asChild>
+                <NavLink to="/favorites" aria-label={t('nav.favorites')}>
+                  <Heart />
+                </NavLink>
+              </Button>
+              <Button variant="ghost" size="icon" className="relative hidden md:inline-flex lg:hidden" asChild>
+                <NavLink to="/notifications" aria-label={t('nav.notifications')}>
+                  <Bell />
+                  {unreadCount > 0 ? (
+                    <Badge className="absolute -right-0.5 -top-0.5 h-2 w-2 p-0" />
+                  ) : null}
+                </NavLink>
+              </Button>
+              <Button variant="ghost" size="icon" className="hidden md:inline-flex lg:hidden" asChild>
+                <NavLink to="/messages" aria-label={t('nav.messages')}>
+                  <MessageSquare />
+                </NavLink>
+              </Button>
+              <Button variant="ghost" size="icon" className="hidden lg:inline-flex" asChild>
+                <NavLink to="/favorites" aria-label={t('nav.favorites')}>
+                  <Heart />
+                </NavLink>
+              </Button>
+              <Button variant="ghost" size="icon" className="relative hidden lg:inline-flex" asChild>
+                <NavLink to="/notifications" aria-label={t('nav.notifications')}>
+                  <Bell />
+                  {unreadCount > 0 ? (
+                    <Badge className="absolute -right-0.5 -top-0.5 h-2 w-2 p-0" />
+                  ) : null}
+                </NavLink>
+              </Button>
+              <Button variant="ghost" size="icon" className="hidden lg:inline-flex" asChild>
                 <NavLink to="/dashboard" aria-label={t('nav.profile')} title={user?.name}>
                   <User />
                 </NavLink>

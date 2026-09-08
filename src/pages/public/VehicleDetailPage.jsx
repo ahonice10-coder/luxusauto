@@ -1,5 +1,5 @@
 import { useNavigate, useParams, useLocation } from 'react-router-dom'
-import { ArrowLeft } from 'lucide-react'
+import { ArrowLeft, MessageCircle } from 'lucide-react'
 import { useVehicles } from '../../context/VehicleContext'
 import { useAuth } from '../../context/AuthContext'
 import { useReservations } from '../../context/ReservationContext'
@@ -15,6 +15,8 @@ import { VehicleKeySpecsGrid } from '../../components/vehicle/VehicleKeySpecsGri
 import { VehicleTechnicalTable } from '../../components/vehicle/VehicleTechnicalTable'
 import { VehicleFeaturesSection } from '../../components/vehicle/VehicleFeaturesSection'
 import { VehicleSimilarSection } from '../../components/vehicle/VehicleSimilarSection'
+import { buildVehicleWhatsAppMessage, openWhatsApp } from '../../lib/whatsapp'
+
 import { Button } from '@/components/ui/button'
 
 export default function VehicleDetailPage() {
@@ -80,24 +82,28 @@ export default function VehicleDetailPage() {
     navigate('/reservations')
   }
 
+  const handleWhatsApp = () => {
+    openWhatsApp(buildVehicleWhatsAppMessage(vehicle, t, locale))
+  }
+
   return (
-    <div className="page-shell max-w-6xl">
+    <div className="page-shell max-w-6xl pb-28 md:pb-0">
       <Seo title={vehicle.name} description={vehicle.description} />
 
       <Button type="button" variant="ghost" className="mb-6 px-0" onClick={() => navigate(-1)}>
         <ArrowLeft /> {t('common.back')}
       </Button>
 
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start lg:gap-8">
-        <div className="order-1 lg:col-start-1 lg:row-start-1">
+      <div className="grid gap-6 md:grid-cols-[minmax(0,1fr)_min(100%,320px)] md:items-start md:gap-8 lg:grid-cols-[minmax(0,1fr)_340px]">
+        <div className="order-1 md:col-start-1 md:row-start-1">
           <VehicleImageGallery images={getVehicleImages(vehicle)} video={vehicle.video} alt={vehicle.name} />
         </div>
 
-        <aside className="order-2 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:sticky lg:top-24">
+        <aside className="order-2 md:sticky md:top-24 md:col-start-2 md:row-span-2 md:row-start-1 lg:top-24">
           <VehiclePurchaseCard vehicle={vehicle} onReserve={handleReserve} />
         </aside>
 
-        <div className="order-3 space-y-6 lg:col-start-1 lg:row-start-2">
+        <div className="order-3 space-y-6 md:col-start-1 md:row-start-2">
           <VehicleKeySpecsGrid vehicle={vehicle} />
           {vehicle.description ? (
             <p className="rounded-[6px] border border-border/80 bg-card px-5 py-4 text-sm leading-relaxed text-muted-foreground sm:px-6">
@@ -110,6 +116,23 @@ export default function VehicleDetailPage() {
       </div>
 
       <VehicleSimilarSection vehicles={vehicles} currentVehicle={vehicle} />
+
+      <div className="fixed inset-x-0 bottom-[calc(3.75rem+env(safe-area-inset-bottom))] z-40 border-t border-border bg-background/95 p-3 backdrop-blur-md md:hidden">
+        <div className="mx-auto flex max-w-lg items-center gap-3">
+          <div className="min-w-0 flex-1">
+            <p className="truncate text-sm font-semibold text-foreground">{vehicle.name}</p>
+            <p className="text-lg font-bold tracking-tight">{formatPrice(vehicle.price, locale)}</p>
+          </div>
+          <Button
+            type="button"
+            onClick={handleWhatsApp}
+            className="h-11 shrink-0 rounded-[6px] bg-[#e65100] px-4 text-sm font-semibold text-white hover:bg-[#d84300]"
+          >
+            <MessageCircle />
+            WhatsApp
+          </Button>
+        </div>
+      </div>
     </div>
   )
 }

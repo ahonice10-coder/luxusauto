@@ -87,7 +87,7 @@ export function HeroImageSlider({ slides = [], className }) {
         <>
           <button
             type="button"
-            className="absolute left-3 top-1/2 z-10 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-[6px] border border-white/25 bg-foreground/35 text-primary-foreground opacity-0 backdrop-blur-sm transition-opacity group-hover:opacity-100 focus-visible:opacity-100"
+            className="absolute left-3 top-1/2 z-10 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-[6px] border border-white/25 bg-foreground/35 text-primary-foreground opacity-100 backdrop-blur-sm transition-opacity focus-visible:opacity-100 [@media(hover:hover)_and_(pointer:fine)]:opacity-0 [@media(hover:hover)_and_(pointer:fine)]:group-hover:opacity-100"
             onClick={() => goTo(index - 1)}
             aria-label={t('vehicle.previousPhoto')}
           >
@@ -95,7 +95,7 @@ export function HeroImageSlider({ slides = [], className }) {
           </button>
           <button
             type="button"
-            className="absolute right-3 top-1/2 z-10 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-[6px] border border-white/25 bg-foreground/35 text-primary-foreground opacity-0 backdrop-blur-sm transition-opacity group-hover:opacity-100 focus-visible:opacity-100"
+            className="absolute right-3 top-1/2 z-10 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-[6px] border border-white/25 bg-foreground/35 text-primary-foreground opacity-100 backdrop-blur-sm transition-opacity focus-visible:opacity-100 [@media(hover:hover)_and_(pointer:fine)]:opacity-0 [@media(hover:hover)_and_(pointer:fine)]:group-hover:opacity-100"
             onClick={() => goTo(index + 1)}
             aria-label={t('vehicle.nextPhoto')}
           >

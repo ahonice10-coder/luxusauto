@@ -96,24 +96,28 @@ export function AdminLayout() {
           </div>
         </header>
 
-        <nav className="scrollbar-none flex gap-2 overflow-x-auto overscroll-x-contain border-b border-border px-4 py-3 lg:hidden">
-          {adminLinks.map((link) => (
-            <Button
-              key={link.to}
-              variant={location.pathname === link.to || (!link.end && location.pathname.startsWith(link.to)) ? 'secondary' : 'outline'}
-              size="sm"
-              className="shrink-0"
-              asChild
-            >
-              <NavLink to={link.to} end={link.end}>
-                {t(link.labelKey)}
-                {link.to === '/admin/reservations' && unreadReservations > 0 ? ` (${unreadReservations})` : ''}
-              </NavLink>
-            </Button>
-          ))}
+        <nav className="scroll-fade-x scrollbar-none flex gap-2 overflow-x-auto overscroll-x-contain border-b border-border px-4 py-3 lg:hidden">
+          {adminLinks.map((link) => {
+            const Icon = link.icon
+            return (
+              <Button
+                key={link.to}
+                variant={location.pathname === link.to || (!link.end && location.pathname.startsWith(link.to)) ? 'secondary' : 'outline'}
+                size="sm"
+                className="shrink-0 gap-1.5"
+                asChild
+              >
+                <NavLink to={link.to} end={link.end}>
+                  <Icon size={14} className="shrink-0 sm:hidden" aria-hidden="true" />
+                  <span>{t(link.labelKey)}</span>
+                  {link.to === '/admin/reservations' && unreadReservations > 0 ? ` (${unreadReservations})` : ''}
+                </NavLink>
+              </Button>
+            )
+          })}
         </nav>
 
-        <main id="main-content" className="px-4 py-6 sm:py-8 md:px-8">
+        <main id="main-content" className="px-4 py-5 sm:py-6 md:px-8 md:py-8">
           <PageTransition>
             <Outlet />
           </PageTransition>

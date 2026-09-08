@@ -134,7 +134,7 @@ export default function AdminUsersPage() {
         </p>
       </div>
 
-      <div className="mt-6 overflow-hidden rounded-[6px] border border-border bg-card">
+      <div className="mt-6 overflow-x-auto rounded-[6px] border border-border bg-card">
         {sortedUsers.length === 0 ? (
           <div className="p-8">
             <EmptyState title={t('admin.emptyUsers')} />

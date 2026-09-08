@@ -32,7 +32,7 @@ export default function AdminReservationsPage() {
   return (
     <div data-reveal>
       <Seo title={t('admin.reservations')} />
-      <h1 className="text-3xl font-black text-foreground">{t('admin.reservations')}</h1>
+      <h1 className="text-2xl font-black text-foreground sm:text-3xl">{t('admin.reservations')}</h1>
       {loadError ? (
         <p className="mt-4 text-sm text-destructive">{t('admin.schemaMissing')}</p>
       ) : null}

@@ -12,7 +12,16 @@ Ne pas réutiliser les anciens scripts (`id text`, colonne `title`, `start_date`
 
 ## 2. Auth
 
-Authentication → Email : désactiver **Confirm email** en développement.
+Authentication → Providers → Email :
+
+- activer **Confirm email** (obligatoire pour le code OTP à l’inscription)
+- configurer **Custom SMTP** (Resend) : host `smtp.resend.com`, port `465`, user `resend`, mot de passe = clé API Resend
+- expéditeur : une adresse du domaine vérifié (`contact@luxus-auto.fr` ou `noreply@luxus-auto.fr`)
+- coller le template **`supabase/email-templates/confirm-signup.html`** dans Authentication → Email Templates → Confirm signup (doit contenir `{{ .Token }}`)
+
+Site URL : `https://www.luxus-auto.fr` · Redirect URLs : `https://www.luxus-auto.fr/**`
+
+Sans SMTP custom, Supabase n’envoie que ~4 e-mails/heure et ils arrivent souvent en spam ou pas du tout.
 
 Se connecter une fois via `/admin/login`, puis :
 

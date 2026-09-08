@@ -109,24 +109,24 @@ export function VehiclePurchaseCard({ vehicle, onReserve }) {
           {t('vehicle.contactWhatsApp')}
         </Button>
 
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-2 gap-2 sm:gap-3">
           <Button
             type="button"
             variant="outline"
             onClick={handleFavorite}
-            className="h-11 rounded-[6px] border-violet-700/70 text-violet-900 hover:bg-violet-50"
+            className="h-11 rounded-[6px] border-violet-700/70 px-2 text-violet-900 hover:bg-violet-50 sm:px-4"
           >
             <Heart className={favorite ? 'fill-violet-800' : ''} />
-            {t('vehicle.save')}
+            <span className="truncate">{t('vehicle.save')}</span>
           </Button>
           <Button
             type="button"
             variant="outline"
             onClick={handleShare}
-            className="h-11 rounded-[6px] border-violet-700/70 text-violet-900 hover:bg-violet-50"
+            className="h-11 rounded-[6px] border-violet-700/70 px-2 text-violet-900 hover:bg-violet-50 sm:px-4"
           >
             <Share2 />
-            {t('vehicle.share')}
+            <span className="truncate">{t('vehicle.share')}</span>
           </Button>
         </div>
 

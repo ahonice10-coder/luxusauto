@@ -6,7 +6,7 @@ export function PageHeader({ kicker, title, description, action }) {
         <h1 className={`page-title ${kicker ? 'mt-2 sm:mt-3' : ''}`}>{title}</h1>
         {description ? <h2 className="page-description mt-3 max-w-xl sm:mt-4">{description}</h2> : null}
       </div>
-      {action ? <div className="shrink-0">{action}</div> : null}
+      {action ? <div className="w-full shrink-0 md:w-auto">{action}</div> : null}
     </div>
   )
 }
@@ -28,7 +28,7 @@ export function SectionHeader({
         <h1 className="section-title">{title}</h1>
         {subtitle ? <h2 className="section-subtitle mt-3 sm:mt-4">{subtitle}</h2> : null}
       </div>
-      {action && !center ? <div className="shrink-0">{action}</div> : null}
+      {action && !center ? <div className="w-full shrink-0 md:w-auto">{action}</div> : null}
     </div>
   )
 }
