@@ -199,10 +199,8 @@ export default function AdminVehicleForm({ initialData = null, editingId: propEd
     setSpecInput('')
   }
 
-  const resetForm = () => {
-    setForm(emptyForm)
-    setVideoPreview('')
-    setEditingId(null)
+  const handleCancel = () => {
+    navigate('/admin/vehicles')
   }
 
   const handleSubmit = async (event) => {
@@ -504,11 +502,9 @@ export default function AdminVehicleForm({ initialData = null, editingId: propEd
             <Button type="submit" className="flex-1">
               {editingId ? t('admin.update') : t('admin.publish')}
             </Button>
-            {editingId ? (
-              <Button type="button" variant="outline" onClick={resetForm}>
-                {t('common.cancel')}
-              </Button>
-            ) : null}
+            <Button type="button" variant="outline" onClick={handleCancel}>
+              {t('common.cancel')}
+            </Button>
           </div>
         </form>
       </div>

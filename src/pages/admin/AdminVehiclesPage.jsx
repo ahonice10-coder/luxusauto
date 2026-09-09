@@ -15,6 +15,7 @@ export default function AdminVehiclesPage() {
   const { t, language } = useLanguage()
   const locale = language === 'en' ? 'en-GB' : `${language}-${language.toUpperCase()}`
   const [pendingDelete, setPendingDelete] = useState(null)
+  const [deleting, setDeleting] = useState(false)
 
   return (
     <div data-reveal>
@@ -76,13 +77,19 @@ export default function AdminVehiclesPage() {
         title={t('admin.confirmDelete')}
         onCancel={() => setPendingDelete(null)}
         onConfirm={async () => {
-          const result = await deleteVehicle(pendingDelete.id)
-          if (result && result.ok === false) {
-            toast(t('common.error'), 'danger')
-            return
+          if (!pendingDelete || deleting) return
+          setDeleting(true)
+          try {
+            const result = await deleteVehicle(pendingDelete.id)
+            if (result && result.ok === false) {
+              toast(t('admin.deleteFailed'), 'danger')
+              return
+            }
+            toast(t('admin.deleted'), 'success')
+            setPendingDelete(null)
+          } finally {
+            setDeleting(false)
           }
-          toast(t('admin.deleted'), 'success')
-          setPendingDelete(null)
         }}
       />
     </div>

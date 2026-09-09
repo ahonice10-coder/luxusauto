@@ -7,6 +7,7 @@ Les clés restent dans `.env.local` (jamais dans git).
 1. Coller et Run **`sql/00_reset.sql`**
 2. Coller et Run **`sql/01_schema.sql`**
 3. Si la base existait déjà (sans reset) : Run **`sql/03_vehicle_images.sql`** (colonne `images` + galeries)
+4. Si la suppression d’un véhicule échoue côté admin : Run **`sql/07_vehicle_delete_cascade.sql`**
 
 Ne pas réutiliser les anciens scripts (`id text`, colonne `title`, `start_date`). Ils sont supprimés.
 

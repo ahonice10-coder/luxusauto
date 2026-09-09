@@ -22,7 +22,13 @@ export function ConfirmDialog({ open, title, message, onConfirm, onCancel }) {
         </AlertDialogHeader>
         <AlertDialogFooter>
           <AlertDialogCancel onClick={onCancel}>{t('common.cancel')}</AlertDialogCancel>
-          <AlertDialogAction variant="destructive" onClick={onConfirm}>
+          <AlertDialogAction
+            variant="destructive"
+            onClick={(event) => {
+              event.preventDefault()
+              Promise.resolve(onConfirm())
+            }}
+          >
             {t('common.confirm')}
           </AlertDialogAction>
         </AlertDialogFooter>

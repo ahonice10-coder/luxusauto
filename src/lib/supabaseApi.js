@@ -332,9 +332,23 @@ export async function patchVehicle(id, vehicle) {
 
 export async function removeVehicle(id) {
   if (!supabase) return { ok: true, remote: false }
-  const { error } = await supabase.from('vehicles').delete().eq('id', id)
-  if (error) return { ok: false, error, remote: true }
-  return { ok: true, remote: true }
+
+  const { error: rpcError } = await supabase.rpc('delete_vehicle_admin', { p_vehicle_id: id })
+  if (!rpcError) return { ok: true, remote: true }
+
+  const rpcMissing = rpcError.code === '42883'
+    || rpcError.code === 'PGRST202'
+    || /function.*does not exist/i.test(String(rpcError.message || ''))
+
+  if (rpcMissing) {
+    await supabase.from('favorites').delete().eq('vehicle_id', id)
+    await supabase.from('reservations').delete().eq('vehicle_id', id)
+    const { error } = await supabase.from('vehicles').delete().eq('id', id)
+    if (error) return { ok: false, error, remote: true }
+    return { ok: true, remote: true }
+  }
+
+  return { ok: false, error: rpcError, remote: true }
 }
 
 export async function listFavoriteIds(userId) {
