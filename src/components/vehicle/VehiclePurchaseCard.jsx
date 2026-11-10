@@ -54,10 +54,10 @@ export function VehiclePurchaseCard({ vehicle, onReserve }) {
   }
 
   return (
-    <Card className="gap-0 overflow-hidden border-border/80 p-0">
-      <div className="space-y-4 p-5 sm:p-6">
-        <div>
-          <h1 className="text-2xl font-bold leading-tight tracking-tight text-foreground sm:text-[1.65rem]">
+    <Card className="w-full min-w-0 gap-0 overflow-hidden border-border/80 p-0">
+      <div className="min-w-0 space-y-4 p-4 sm:p-6">
+        <div className="max-w-full">
+          <h1 className="max-w-full break-words text-[clamp(1.7rem,5vw,2.4rem)] font-bold leading-tight tracking-tight text-foreground">
             {vehicle.name}
           </h1>
           {subtitle ? (
@@ -65,9 +65,9 @@ export function VehiclePurchaseCard({ vehicle, onReserve }) {
           ) : null}
         </div>
 
-        <div>
-          <p className="text-3xl font-bold tracking-tight text-foreground">{formatPrice(vehicle.price, locale)}</p>
-          <div className="mt-2 flex items-center gap-2">
+        <div className="max-w-full">
+          <p className="text-[clamp(2rem,7vw,3rem)] font-bold tracking-tight text-foreground">{formatPrice(vehicle.price, locale)}</p>
+          <div className="mt-2 flex flex-wrap items-center gap-2">
             <div className="flex gap-0.5" aria-hidden="true">
               {Array.from({ length: 5 }).map((_, index) => (
                 <span
@@ -83,17 +83,17 @@ export function VehiclePurchaseCard({ vehicle, onReserve }) {
 
         <div className="space-y-2 border-t border-border/70 pt-4 text-sm">
           <p className="font-semibold text-foreground">{t('vehicle.professional')}</p>
-          <p className="flex items-center gap-1.5 text-muted-foreground">
+          <p className="flex flex-wrap items-center gap-1.5 text-muted-foreground">
             <MapPin size={15} className="shrink-0" />
             {vehicle.location}
           </p>
-          <p className="text-muted-foreground">
-            {t('vehicle.phone')}:{' '}
+          <p className="flex flex-wrap items-center gap-1 text-muted-foreground">
+            <span>{t('vehicle.phone')}:</span>
             <a
               href={whatsappUrl(buildVehicleWhatsAppMessage(vehicle, t, locale))}
               target="_blank"
               rel="noopener noreferrer"
-              className="font-medium text-foreground underline-offset-2 hover:underline"
+              className="min-w-0 break-all font-medium text-foreground underline-offset-2 hover:underline"
             >
               {SITE.phone}
             </a>
@@ -103,34 +103,34 @@ export function VehiclePurchaseCard({ vehicle, onReserve }) {
         <Button
           type="button"
           onClick={handleWhatsApp}
-          className="h-12 w-full rounded-[6px] bg-[#e65100] text-base font-semibold text-white hover:bg-[#d84300]"
+          className="h-auto min-h-12 w-full min-w-0 rounded-[6px] bg-[#e65100] whitespace-normal px-3 py-3 text-left text-sm font-semibold text-white hover:bg-[#d84300] sm:text-base"
         >
-          <MessageCircle />
-          {t('vehicle.contactWhatsApp')}
+          <MessageCircle className="shrink-0" />
+          <span className="min-w-0 break-words">{t('vehicle.contactWhatsApp')}</span>
         </Button>
 
-        <div className="grid grid-cols-2 gap-2 sm:gap-3">
+        <div className="grid min-w-0 grid-cols-1 gap-2 sm:grid-cols-2 sm:gap-3">
           <Button
             type="button"
             variant="outline"
             onClick={handleFavorite}
-            className="h-11 rounded-[6px] border-violet-700/70 px-2 text-violet-900 hover:bg-violet-50 sm:px-4"
+            className="h-auto min-h-11 w-full min-w-0 rounded-[6px] border-violet-700/70 px-2 py-2 text-violet-900 hover:bg-violet-50 sm:px-4 [&_span]:break-words"
           >
-            <Heart className={favorite ? 'fill-violet-800' : ''} />
-            <span className="truncate">{t('vehicle.save')}</span>
+            <Heart className={`shrink-0 ${favorite ? 'fill-violet-800' : ''}`} />
+            <span className="min-w-0 whitespace-normal text-center">{t('vehicle.save')}</span>
           </Button>
           <Button
             type="button"
             variant="outline"
             onClick={handleShare}
-            className="h-11 rounded-[6px] border-violet-700/70 px-2 text-violet-900 hover:bg-violet-50 sm:px-4"
+            className="h-auto min-h-11 w-full min-w-0 rounded-[6px] border-violet-700/70 px-2 py-2 text-violet-900 hover:bg-violet-50 sm:px-4 [&_span]:break-words"
           >
-            <Share2 />
-            <span className="truncate">{t('vehicle.share')}</span>
+            <Share2 className="shrink-0" />
+            <span className="min-w-0 whitespace-normal text-center">{t('vehicle.share')}</span>
           </Button>
         </div>
 
-        <Button type="button" variant="secondary" onClick={onReserve} className="h-11 w-full rounded-[6px]">
+        <Button type="button" variant="secondary" onClick={onReserve} className="h-auto min-h-11 w-full min-w-0 rounded-[6px] whitespace-normal px-3 py-2 text-center">
           {t('vehicle.reserve')}
         </Button>
       </div>

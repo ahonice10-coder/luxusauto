@@ -158,6 +158,17 @@
   padding: 2.25rem 1rem calc(5.5rem + env(safe-area-inset-bottom, 0px));
 }
 
+@media (max-width: 639px) {
+  .reservations-page {
+    padding-top: 1.5rem;
+  }
+
+  .reservations-page .page-title {
+    font-size: clamp(1.75rem, 7vw, 2rem);
+    line-height: 1.1;
+  }
+}
+
 @media (min-width: 640px) {
   .page-shell {
     padding: 3rem 1.5rem calc(5.75rem + env(safe-area-inset-bottom, 0px));

@@ -69,7 +69,10 @@ export default function RegisterPage() {
       setPendingEmail('')
       setOtpCode('')
       setError('')
-      navigate(location.pathname, { replace: true, state: {} })
+      navigate(location.pathname, {
+        replace: true,
+        state: location.state?.from ? { from: location.state.from } : {},
+      })
       return
     }
     if (location.state?.verifyEmail && location.state?.pendingEmail) {
@@ -109,7 +112,7 @@ export default function RegisterPage() {
 
   if (isAuthenticated && user?.emailVerified !== false) {
     return (
-      <Navigate to={user?.role === 'admin' ? '/admin' : '/dashboard'} replace />
+      <Navigate to={location.state?.from || (user?.role === 'admin' ? '/admin' : '/dashboard')} replace />
     )
   }
 
@@ -154,7 +157,7 @@ export default function RegisterPage() {
       return
     }
     toast(t('auth.accountCreated'), 'success')
-    navigate('/dashboard', { replace: true })
+    navigate(location.state?.from || '/dashboard', { replace: true })
   }
 
   const handleVerifyOtp = async (event) => {
@@ -175,7 +178,7 @@ export default function RegisterPage() {
     }
     toast(t('auth.codeVerified'), 'success')
     try { sessionStorage.removeItem(STORAGE_KEYS.pendingVerification) } catch { /* ignore */ }
-    navigate('/dashboard', { replace: true })
+    navigate(location.state?.from || '/dashboard', { replace: true })
   }
 
   const handleResend = async () => {
@@ -249,7 +252,7 @@ export default function RegisterPage() {
               </Button>
               <p className="text-center text-sm text-muted-foreground">
                 {t('auth.alreadyHave')}{' '}
-                <Link to="/login" className="font-medium text-foreground underline-offset-4 hover:underline">
+                <Link to="/login" state={{ from: location.state?.from }} className="font-medium text-foreground underline-offset-4 hover:underline">
                   {t('nav.login')}
                 </Link>
               </p>
@@ -298,7 +301,7 @@ export default function RegisterPage() {
 
           <p className="mt-6 text-center text-sm text-muted-foreground">
             {t('auth.alreadyHave')}{' '}
-            <Link to="/login" className="font-medium text-foreground underline-offset-4 hover:underline">
+            <Link to="/login" state={{ from: location.state?.from }} className="font-medium text-foreground underline-offset-4 hover:underline">
               {t('nav.login')}
             </Link>
           </p>

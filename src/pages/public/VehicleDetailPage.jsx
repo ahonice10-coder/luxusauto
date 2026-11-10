@@ -1,4 +1,5 @@
-import { useNavigate, useParams, useLocation } from 'react-router-dom'
+import { Link, useNavigate, useParams, useLocation } from 'react-router-dom'
+import { useState } from 'react'
 import { ArrowLeft, MessageCircle } from 'lucide-react'
 import { useVehicles } from '../../context/VehicleContext'
 import { useAuth } from '../../context/AuthContext'
@@ -18,6 +19,13 @@ import { VehicleSimilarSection } from '../../components/vehicle/VehicleSimilarSe
 import { buildVehicleWhatsAppMessage, openWhatsApp } from '../../lib/whatsapp'
 
 import { Button } from '@/components/ui/button'
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog'
 
 export default function VehicleDetailPage() {
   const { id } = useParams()
@@ -29,6 +37,7 @@ export default function VehicleDetailPage() {
   const { addNotification } = useNotifications()
   const { toast } = useToast()
   const { t, language } = useLanguage()
+  const [authPromptOpen, setAuthPromptOpen] = useState(false)
   const locale = language === 'en' ? 'en-GB' : `${language}-${language.toUpperCase()}`
   const vehicle = getVehicleById(id)
 
@@ -44,16 +53,11 @@ export default function VehicleDetailPage() {
   const deposit = Math.round(vehicle.price * DEPOSIT_RATE)
   const specs = Array.isArray(vehicle.specs) ? vehicle.specs : []
 
-  const requireAuth = () => {
-    if (!isAuthenticated) {
-      navigate('/login', { state: { from: location.pathname } })
-      return false
-    }
-    return true
-  }
-
   const handleReserve = async () => {
-    if (!requireAuth()) return
+    if (!isAuthenticated) {
+      setAuthPromptOpen(true)
+      return
+    }
 
     const result = await addReservation({
       vehicleId: vehicle.id,
@@ -94,19 +98,19 @@ export default function VehicleDetailPage() {
         <ArrowLeft /> {t('common.back')}
       </Button>
 
-      <div className="grid gap-6 md:grid-cols-[minmax(0,1fr)_min(100%,320px)] md:items-start md:gap-8 lg:grid-cols-[minmax(0,1fr)_340px]">
-        <div className="order-1 md:col-start-1 md:row-start-1">
+      <div className="grid min-w-0 grid-cols-1 gap-6 md:gap-8 xl:grid-cols-[minmax(0,1fr)_340px] xl:items-start">
+        <div className="order-1 min-w-0 xl:col-start-1 xl:row-start-1">
           <VehicleImageGallery images={getVehicleImages(vehicle)} video={vehicle.video} alt={vehicle.name} />
         </div>
 
-        <aside className="order-2 md:sticky md:top-24 md:col-start-2 md:row-span-2 md:row-start-1 lg:top-24">
+        <aside className="order-2 min-w-0 xl:sticky xl:top-24 xl:col-start-2 xl:row-span-2 xl:row-start-1">
           <VehiclePurchaseCard vehicle={vehicle} onReserve={handleReserve} />
         </aside>
 
-        <div className="order-3 space-y-6 md:col-start-1 md:row-start-2">
+        <div className="order-3 min-w-0 space-y-6 xl:col-start-1 xl:row-start-2">
           <VehicleKeySpecsGrid vehicle={vehicle} />
           {vehicle.description ? (
-            <p className="rounded-[6px] border border-border/80 bg-card px-5 py-4 text-sm leading-relaxed text-muted-foreground sm:px-6">
+            <p className="rounded-[6px] border border-border/80 bg-card px-4 py-4 text-sm leading-relaxed text-muted-foreground sm:px-6">
               {vehicle.description}
             </p>
           ) : null}
@@ -115,18 +119,41 @@ export default function VehicleDetailPage() {
         </div>
       </div>
 
+      <Dialog open={authPromptOpen} onOpenChange={setAuthPromptOpen}>
+        <DialogContent className="w-[calc(100%-2rem)] max-w-md">
+          <DialogHeader>
+            <DialogTitle>{t('vehicle.reserveAuthTitle')}</DialogTitle>
+            <DialogDescription>
+              {t('vehicle.reserveAuthDescription').replace('{vehicle}', vehicle.name)}
+            </DialogDescription>
+          </DialogHeader>
+          <div className="flex flex-col gap-2 sm:flex-row sm:justify-end">
+            <Button variant="outline" asChild>
+              <Link to="/login" state={{ from: location.pathname }} onClick={() => setAuthPromptOpen(false)}>
+                {t('nav.login')}
+              </Link>
+            </Button>
+            <Button asChild>
+              <Link to="/register" state={{ from: location.pathname, fresh: true }} onClick={() => setAuthPromptOpen(false)}>
+                {t('nav.createAccount')}
+              </Link>
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
+
       <VehicleSimilarSection vehicles={vehicles} currentVehicle={vehicle} />
 
       <div className="fixed inset-x-0 bottom-[calc(3.75rem+env(safe-area-inset-bottom))] z-40 border-t border-border bg-background/95 p-3 backdrop-blur-md md:hidden">
-        <div className="mx-auto flex max-w-lg items-center gap-3">
+        <div className="mx-auto flex max-w-lg flex-col gap-2 sm:flex-row sm:items-center sm:gap-3">
           <div className="min-w-0 flex-1">
             <p className="truncate text-sm font-semibold text-foreground">{vehicle.name}</p>
-            <p className="text-lg font-bold tracking-tight">{formatPrice(vehicle.price, locale)}</p>
+            <p className="truncate text-lg font-bold tracking-tight">{formatPrice(vehicle.price, locale)}</p>
           </div>
           <Button
             type="button"
             onClick={handleWhatsApp}
-            className="h-11 shrink-0 rounded-[6px] bg-[#e65100] px-4 text-sm font-semibold text-white hover:bg-[#d84300]"
+            className="h-11 w-full rounded-[6px] bg-[#e65100] px-4 text-sm font-semibold text-white hover:bg-[#d84300] sm:w-auto"
           >
             <MessageCircle />
             WhatsApp

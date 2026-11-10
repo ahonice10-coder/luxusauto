@@ -67,10 +67,10 @@ export function VehicleImageGallery({
   const mediaPosition = showVideo ? slides.length + 1 : index + 1
 
   return (
-    <div className="space-y-3">
+    <div className="min-w-0 w-full space-y-3">
       <div className="relative overflow-hidden rounded-[6px] bg-neutral-200/80">
         <div
-          className="relative aspect-[16/10] w-full sm:aspect-[5/3]"
+          className="relative aspect-[16/10] w-full min-w-0 sm:aspect-[5/3] md:aspect-[16/10] lg:aspect-[16/10]"
           onTouchStart={(event) => {
             touchStartX.current = event.touches[0].clientX
           }}
@@ -90,7 +90,7 @@ export function VehicleImageGallery({
                 src={src}
                 alt={slideIndex === 0 ? alt : `${alt} ${slideIndex + 1}`}
                 className={cn(
-                  'absolute inset-0 h-full w-full object-cover transition-opacity duration-400',
+                  'absolute inset-0 h-full w-full bg-white object-contain p-4 transition-opacity duration-400 sm:p-2',
                   slideIndex === index ? 'opacity-100' : 'opacity-0',
                 )}
               />
@@ -139,7 +139,7 @@ export function VehicleImageGallery({
             </>
           ) : null}
 
-          <div className="absolute bottom-3 left-3 right-14 z-10 flex flex-wrap gap-1.5 sm:gap-2 sm:right-3">
+          <div className="absolute bottom-2 left-2 right-2 z-10 flex flex-wrap gap-1.5 sm:bottom-3 sm:left-3 sm:right-3 sm:gap-2">
             {hasMultiple ? (
               <button type="button" className={actionPillClass} onClick={() => setGalleryOpen(true)}>
                 <LayoutGrid size={16} aria-hidden="true" />
@@ -177,7 +177,7 @@ export function VehicleImageGallery({
                 goTo(slideIndex)
               }}
               className={cn(
-                'relative h-[4.5rem] w-[6.5rem] shrink-0 overflow-hidden rounded-[6px] sm:h-20 sm:w-[7.25rem]',
+                'relative h-[3.25rem] w-[4.75rem] shrink-0 overflow-hidden rounded-[6px] sm:h-[4.5rem] sm:w-[6.5rem] md:h-20 md:w-[7.25rem]',
                 !showVideo && slideIndex === index
                   ? 'ring-2 ring-primary ring-offset-2 ring-offset-background'
                   : 'opacity-80 hover:opacity-100',
@@ -191,7 +191,7 @@ export function VehicleImageGallery({
               type="button"
               onClick={() => setShowVideo(true)}
               className={cn(
-                'relative flex h-[4.5rem] w-[6.5rem] shrink-0 items-center justify-center overflow-hidden rounded-[6px] bg-foreground sm:h-20 sm:w-[7.25rem]',
+                'relative flex h-[3.25rem] w-[4.75rem] shrink-0 items-center justify-center overflow-hidden rounded-[6px] bg-foreground sm:h-[4.5rem] sm:w-[6.5rem] md:h-20 md:w-[7.25rem]',
                 showVideo
                   ? 'ring-2 ring-primary ring-offset-2 ring-offset-background'
                   : 'opacity-80 hover:opacity-100',

@@ -19,7 +19,7 @@ export default function ReservationsPage() {
   const mine = reservations.filter((reservation) => reservation.userId === user?.id)
 
   return (
-    <div className="page-shell max-w-6xl">
+    <div className="page-shell reservations-page max-w-6xl">
       <Seo title={t('seo.reservations')} />
       <AccountNav />
       <PageHeader kicker={t('user.reservationsKicker')} title={t('user.reservationsTitle')} />
@@ -35,10 +35,10 @@ export default function ReservationsPage() {
             const vehicle = getVehicleById(reservation.vehicleId)
             const canCancel = reservation.status === 'confirmed' || reservation.status === 'pending'
             return (
-              <div key={reservation.id} className="glass-panel p-5 md:p-6">
+              <div key={reservation.id} className="glass-panel p-4 sm:p-5 md:p-6">
                 <div className="flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
                   <div className="flex min-w-0 flex-col gap-4 sm:flex-row sm:gap-5">
-                    <SafeImage src={vehicle?.image} alt={vehicle?.name || ''} className="h-40 w-full rounded object-cover sm:h-24 sm:w-32 sm:shrink-0" />
+                    <SafeImage src={vehicle?.image} alt={vehicle?.name || ''} className="h-32 w-full rounded object-cover sm:h-24 sm:w-32 sm:shrink-0" />
                     <div className="min-w-0">
                       <p className="text-[11px] uppercase tracking-[0.16em] text-primary">{reservation.status}</p>
                       <h2 className="mt-2 text-lg font-bold text-foreground sm:text-xl">{vehicle?.name || reservation.vehicleId}</h2>

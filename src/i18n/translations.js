@@ -144,6 +144,8 @@ export const translations = {
     },
     vehicle: {
       reserve: 'Réserver',
+      reserveAuthTitle: 'Connectez-vous pour réserver',
+      reserveAuthDescription: 'Pour poursuivre la réservation de {vehicle}, connectez-vous ou créez un compte.',
       order: 'Commander',
       featured: 'À la une',
       newBadge: 'Neuf',
@@ -582,6 +584,8 @@ export const translations = {
     },
     vehicle: {
       reserve: 'Reserve',
+      reserveAuthTitle: 'Sign in to reserve',
+      reserveAuthDescription: 'To continue booking {vehicle}, sign in or create an account.',
       order: 'Order',
       featured: 'Featured',
       newBadge: 'New',
@@ -1020,6 +1024,8 @@ export const translations = {
     },
     vehicle: {
       reserve: 'Prenota',
+      reserveAuthTitle: 'Accedi per prenotare',
+      reserveAuthDescription: 'Per continuare la prenotazione di {vehicle}, accedi o crea un account.',
       order: 'Ordina',
       featured: 'In evidenza',
       newBadge: 'Nuovo',
@@ -1456,6 +1462,8 @@ export const translations = {
     },
     vehicle: {
       reserve: 'Reservieren',
+      reserveAuthTitle: 'Zum Reservieren anmelden',
+      reserveAuthDescription: 'Um die Reservierung für {vehicle} fortzusetzen, melde dich an oder erstelle ein Konto.',
       order: 'Bestellen',
       featured: 'Empfohlen',
       newBadge: 'Neu',
