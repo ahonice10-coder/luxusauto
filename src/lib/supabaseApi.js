@@ -3,12 +3,18 @@ import { createId, readStorage, STORAGE_KEYS, writeStorage } from './storage'
 
 export function mapReservation(row) {
   if (!row) return null
+  const rawCustomer = String(row.customer || '')
+  const legacyPhone = rawCustomer.match(/\s+\[tel:([^\]]+)\]$/i)?.[1] || ''
+  const customer = legacyPhone ? rawCustomer.replace(/\s+\[tel:[^\]]+\]$/i, '') : rawCustomer
   return {
     id: row.id,
     userId: row.user_id,
     vehicleId: row.vehicle_id,
     vehicleName: row.vehicle_name,
-    customer: row.customer,
+    customer,
+    customerFirstName: row.customer_first_name || '',
+    customerLastName: row.customer_last_name || '',
+    customerPhone: row.customer_phone || legacyPhone,
     customerEmail: row.customer_email,
     date: row.date,
     amount: Number(row.amount || 0),
@@ -143,13 +149,43 @@ export async function listReservations() {
 
 export async function createReservation(payload) {
   if (supabase) {
+    const reservationRow = {
+      user_id: payload.userId,
+      vehicle_id: payload.vehicleId,
+      vehicle_name: payload.vehicleName || null,
+      customer: payload.customer || null,
+      customer_first_name: payload.customerFirstName || null,
+      customer_last_name: payload.customerLastName || null,
+      customer_phone: payload.customerPhone || null,
+      customer_email: payload.customerEmail || null,
+      date: payload.date,
+      amount: payload.amount || 0,
+      status: payload.status || 'confirmed',
+    }
     const { data, error } = await supabase
+      .from('reservations')
+      .insert([reservationRow])
+      .select()
+      .single()
+    if (!error) return { ok: true, data: mapReservation(data), remote: true }
+
+    const errorText = `${error.code || ''} ${error.message || ''} ${error.details || ''}`
+    const contactColumnsMissing = /customer_(first_name|last_name|phone)/i.test(errorText)
+      && /column|schema cache|does not exist|not found/i.test(errorText)
+    if (!contactColumnsMissing) return { ok: false, error, remote: true }
+
+    // Older Supabase schemas have not run sql/08_reservation_contact_fields.sql yet.
+    // Persist the phone beside the customer's name in the existing `customer` column.
+    const legacyCustomer = payload.customerPhone
+      ? `${payload.customer || ''} [tel:${payload.customerPhone}]`
+      : payload.customer || null
+    const fallback = await supabase
       .from('reservations')
       .insert([{
         user_id: payload.userId,
         vehicle_id: payload.vehicleId,
         vehicle_name: payload.vehicleName || null,
-        customer: payload.customer || null,
+        customer: legacyCustomer,
         customer_email: payload.customerEmail || null,
         date: payload.date,
         amount: payload.amount || 0,
@@ -157,8 +193,8 @@ export async function createReservation(payload) {
       }])
       .select()
       .single()
-    if (error) return { ok: false, error, remote: true }
-    return { ok: true, data: mapReservation(data), remote: true }
+    if (fallback.error) return { ok: false, error: fallback.error, remote: true }
+    return { ok: true, data: mapReservation(fallback.data), remote: true, contactSchemaMissing: true }
   }
 
   const all = readStorage(STORAGE_KEYS.reservations, [])

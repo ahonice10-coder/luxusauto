@@ -118,7 +118,13 @@ export default function AdminPage() {
                   <li key={reservation.id} className="flex items-center justify-between gap-4 px-5 py-4 transition hover:bg-white/[0.03]">
                     <div className="min-w-0">
                       <p className="truncate font-semibold text-foreground">{vehicle?.name || reservation.vehicleName || reservation.vehicleId}</p>
-                      <p className="mt-1 text-sm text-muted-foreground">{reservation.customerEmail || reservation.customer} · {reservation.date}</p>
+                      <p className="mt-1 truncate text-sm text-muted-foreground">
+                        {reservation.customerLastName || reservation.customerFirstName
+                          ? `${reservation.customerLastName} ${reservation.customerFirstName}`.trim()
+                          : reservation.customerEmail || reservation.customer}
+                        {reservation.customerPhone ? ` · ${reservation.customerPhone}` : ''}
+                        {` · ${reservation.date}`}
+                      </p>
                     </div>
                     <span className={`shrink-0 rounded px-2 py-1 text-[10px] font-bold uppercase tracking-[0.14em] ${statusTone[reservation.status] || statusTone.pending}`}>
                       {reservation.status}

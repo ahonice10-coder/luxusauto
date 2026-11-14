@@ -19,6 +19,8 @@ import { VehicleSimilarSection } from '../../components/vehicle/VehicleSimilarSe
 import { buildVehicleWhatsAppMessage, openWhatsApp } from '../../lib/whatsapp'
 
 import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
 import {
   Dialog,
   DialogContent,
@@ -38,6 +40,9 @@ export default function VehicleDetailPage() {
   const { toast } = useToast()
   const { t, language } = useLanguage()
   const [authPromptOpen, setAuthPromptOpen] = useState(false)
+  const [reservationFormOpen, setReservationFormOpen] = useState(false)
+  const [reservationSubmitting, setReservationSubmitting] = useState(false)
+  const [reservationContact, setReservationContact] = useState({ firstName: '', lastName: '', phone: '' })
   const locale = language === 'en' ? 'en-GB' : `${language}-${language.toUpperCase()}`
   const vehicle = getVehicleById(id)
 
@@ -59,16 +64,43 @@ export default function VehicleDetailPage() {
       return
     }
 
-    const result = await addReservation({
-      vehicleId: vehicle.id,
-      vehicleName: vehicle.name,
-      status: 'confirmed',
-      date: new Date().toISOString().slice(0, 10),
-      customer: user.name,
-      customerEmail: user.email,
-      userId: user.id,
-      amount: deposit,
-    })
+    const [firstName = '', ...lastNameParts] = String(user?.name || '').trim().split(/\s+/)
+    setReservationContact({ firstName, lastName: lastNameParts.join(' '), phone: '' })
+    setReservationFormOpen(true)
+  }
+
+  const submitReservation = async (event) => {
+    event.preventDefault()
+    if (reservationSubmitting) return
+
+    const firstName = reservationContact.firstName.trim()
+    const lastName = reservationContact.lastName.trim()
+    const phone = reservationContact.phone.trim()
+    if (!firstName || !lastName || !phone) return
+
+    setReservationSubmitting(true)
+
+    let result
+    try {
+      result = await addReservation({
+        vehicleId: vehicle.id,
+        vehicleName: vehicle.name,
+        status: 'confirmed',
+        date: new Date().toISOString().slice(0, 10),
+        customer: `${firstName} ${lastName}`,
+        customerFirstName: firstName,
+        customerLastName: lastName,
+        customerPhone: phone,
+        customerEmail: user.email,
+        userId: user.id,
+        amount: deposit,
+      })
+    } catch {
+      toast(t('common.error'), 'danger')
+      return
+    } finally {
+      setReservationSubmitting(false)
+    }
     if (!result?.ok) {
       toast(t('common.error'), 'danger')
       return
@@ -83,6 +115,7 @@ export default function VehicleDetailPage() {
       })
     }
     toast(t('user.reservationsTitle'), 'success')
+    setReservationFormOpen(false)
     navigate('/reservations')
   }
 
@@ -139,6 +172,54 @@ export default function VehicleDetailPage() {
               </Link>
             </Button>
           </div>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={reservationFormOpen} onOpenChange={setReservationFormOpen}>
+        <DialogContent className="w-[calc(100%-2rem)] max-w-md">
+          <DialogHeader>
+            <DialogTitle>{t('vehicle.reservationContactTitle')}</DialogTitle>
+            <DialogDescription>
+              {t('vehicle.reservationContactDescription').replace('{vehicle}', vehicle.name)}
+            </DialogDescription>
+          </DialogHeader>
+          <form onSubmit={submitReservation} className="space-y-4">
+            <div className="space-y-2">
+              <Label htmlFor="reservation-last-name">{t('vehicle.customerLastName')}</Label>
+              <Input
+                id="reservation-last-name"
+                autoComplete="family-name"
+                value={reservationContact.lastName}
+                onChange={(event) => setReservationContact((current) => ({ ...current, lastName: event.target.value }))}
+                required
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="reservation-first-name">{t('vehicle.customerFirstName')}</Label>
+              <Input
+                id="reservation-first-name"
+                autoComplete="given-name"
+                value={reservationContact.firstName}
+                onChange={(event) => setReservationContact((current) => ({ ...current, firstName: event.target.value }))}
+                required
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="reservation-phone">{t('vehicle.customerPhone')}</Label>
+              <Input
+                id="reservation-phone"
+                type="tel"
+                inputMode="tel"
+                autoComplete="tel"
+                value={reservationContact.phone}
+                onChange={(event) => setReservationContact((current) => ({ ...current, phone: event.target.value }))}
+                required
+              />
+            </div>
+            <Button type="submit" className="w-full" disabled={reservationSubmitting}>
+              {reservationSubmitting ? t('common.loading') : t('vehicle.confirmReservation')}
+            </Button>
+          </form>
         </DialogContent>
       </Dialog>
 
