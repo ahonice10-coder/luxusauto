@@ -1,6 +1,9 @@
-export const SUPPORTED_LANGUAGES = ['fr', 'en', 'it', 'de']
+import spanishTranslations from './spanish'
+
+export const SUPPORTED_LANGUAGES = ['es', 'fr', 'en', 'it', 'de']
 
 export const translations = {
+  es: spanishTranslations,
   fr: {
     nav: {
       home: 'Accueil',
@@ -23,6 +26,7 @@ export const translations = {
     },
     language: {
       label: 'Langue',
+      spanish: 'Español',
       italian: 'Italiano',
       english: 'English',
       french: 'Français',
@@ -471,6 +475,7 @@ export const translations = {
     },
     language: {
       label: 'Language',
+      spanish: 'Español',
       italian: 'Italiano',
       english: 'English',
       french: 'Français',
@@ -919,6 +924,7 @@ export const translations = {
     },
     language: {
       label: 'Lingua',
+      spanish: 'Español',
       italian: 'Italiano',
       english: 'English',
       french: 'Français',
@@ -1365,6 +1371,7 @@ export const translations = {
     },
     language: {
       label: 'Sprache',
+      spanish: 'Spanisch',
       italian: 'Italiano',
       english: 'English',
       french: 'Français',

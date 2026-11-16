@@ -12,6 +12,7 @@ export function LanguageSwitcher({ id = 'language-switcher', compact = false }) 
   const { language, setLanguage, t } = useLanguage()
 
   const languages = [
+    { code: 'es', name: t('language.spanish') },
     { code: 'it', name: t('language.italian') },
     { code: 'fr', name: t('language.french') },
     { code: 'en', name: t('language.english') },
