@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { buildGeneralWhatsAppMessage, buildVehicleWhatsAppMessage } from './whatsapp'
+import { SITE, whatsappUrl } from './config'
 
 const t = (key) => key
 
@@ -17,6 +18,11 @@ const vehicle = {
 }
 
 describe('whatsapp', () => {
+  it('uses the updated contact number for display and WhatsApp links', () => {
+    expect(SITE.phone).toBe('+33 6 30 52 84 90')
+    expect(whatsappUrl('Bonjour')).toContain('https://wa.me/33630528490?')
+  })
+
   it('builds a localized vehicle message', () => {
     const message = buildVehicleWhatsAppMessage(vehicle, t, 'fr-FR', 'https://luxusauto.fr/vehicle/v-101')
     expect(message).toContain('vehicle.whatsappIntro')

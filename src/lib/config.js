@@ -1,13 +1,12 @@
 export const SITE = {
   name: "LuxusAuto",
   email: "contact@luxus-auto.fr",
-  phone: "+33 7 80 96 01 81",
+  phone: "+33 6 30 52 84 90",
   address: "18 Avenue des Champs, Paris",
   url: import.meta.env.VITE_SITE_URL || "https://luxus-auto.fr",
 };
 
-export const WHATSAPP_NUMBER =
-  import.meta.env.VITE_WHATSAPP_NUMBER || "33780960181";
+export const WHATSAPP_NUMBER = "33630528490";
 
 export const MEDIA_LIMITS = {
   imageBytes: 5 * 1024 * 1024,
