@@ -95,14 +95,21 @@ export default function VehicleDetailPage() {
         userId: isAuthenticated ? user.id : null,
         amount: deposit,
       })
-    } catch {
+    } catch (error) {
+      console.error('[reservation] create failed', error)
       toast(t('common.error'), 'danger')
       return
     } finally {
       setReservationSubmitting(false)
     }
     if (!result?.ok) {
-      toast(t('common.error'), 'danger')
+      console.error('[reservation] create failed', result?.error)
+      toast(
+        !isAuthenticated && result?.guestSetupRequired
+          ? t('vehicle.guestReservationUnavailable')
+          : t('common.error'),
+        'danger',
+      )
       return
     }
     if (!result.remote && isAuthenticated) {

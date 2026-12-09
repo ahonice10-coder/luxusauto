@@ -164,7 +164,12 @@ export async function createReservation(payload) {
     }
     if (!payload.userId) {
       const { error } = await supabase.from('reservations').insert([reservationRow])
-      if (error) return { ok: false, error, remote: true }
+      if (error) {
+        const errorText = `${error.code || ''} ${error.message || ''} ${error.details || ''}`
+        const guestSetupRequired = ['42501', '42703', 'PGRST204'].includes(error.code)
+          || /row-level security|permission denied.*reservations|customer_(first_name|last_name|phone).*does not exist|null value in column "user_id"/i.test(errorText)
+        return { ok: false, error, remote: true, guestSetupRequired }
+      }
       return { ok: true, data: { ...payload, userId: null, id: createId('r') }, remote: true }
     }
 

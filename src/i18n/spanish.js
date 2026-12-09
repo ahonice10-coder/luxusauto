@@ -73,6 +73,7 @@ const spanishTranslations = {
     customerLastName: 'Apellido', customerFirstName: 'Nombre', customerPhone: 'Número de teléfono',
     customerEmail: 'Correo electrónico', confirmReservation: 'Confirmar reserva',
     reservationSuccess: 'Tu reserva se ha registrado correctamente.',
+    guestReservationUnavailable: 'Las reservas sin cuenta no están disponibles temporalmente. Ponte en contacto con nosotros.',
     order: 'Comprar', featured: 'Destacado', newBadge: 'Nuevo', usedBadge: 'Ocasión',
     notFound: 'Vehículo no encontrado.', addFavorite: 'Añadir a favoritos', removeFavorite: 'Quitar de favoritos',
     specifications: 'Especificaciones', clientReview: 'Opinión del cliente', seeOthers: 'Ver otros vehículos',
