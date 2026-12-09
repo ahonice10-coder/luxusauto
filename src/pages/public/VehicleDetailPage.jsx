@@ -1,4 +1,4 @@
-import { Link, useNavigate, useParams, useLocation } from 'react-router-dom'
+import { useNavigate, useParams } from 'react-router-dom'
 import { useState } from 'react'
 import { ArrowLeft, MessageCircle } from 'lucide-react'
 import { useVehicles } from '../../context/VehicleContext'
@@ -32,17 +32,15 @@ import {
 export default function VehicleDetailPage() {
   const { id } = useParams()
   const navigate = useNavigate()
-  const location = useLocation()
   const { vehicles, getVehicleById } = useVehicles()
   const { isAuthenticated, user } = useAuth()
   const { addReservation } = useReservations()
   const { addNotification } = useNotifications()
   const { toast } = useToast()
   const { t, language } = useLanguage()
-  const [authPromptOpen, setAuthPromptOpen] = useState(false)
   const [reservationFormOpen, setReservationFormOpen] = useState(false)
   const [reservationSubmitting, setReservationSubmitting] = useState(false)
-  const [reservationContact, setReservationContact] = useState({ firstName: '', lastName: '', phone: '' })
+  const [reservationContact, setReservationContact] = useState({ firstName: '', lastName: '', phone: '', email: '' })
   const locale = language === 'en' ? 'en-GB' : `${language}-${language.toUpperCase()}`
   const vehicle = getVehicleById(id)
 
@@ -59,13 +57,13 @@ export default function VehicleDetailPage() {
   const specs = Array.isArray(vehicle.specs) ? vehicle.specs : []
 
   const handleReserve = async () => {
-    if (!isAuthenticated) {
-      setAuthPromptOpen(true)
-      return
-    }
-
     const [firstName = '', ...lastNameParts] = String(user?.name || '').trim().split(/\s+/)
-    setReservationContact({ firstName, lastName: lastNameParts.join(' '), phone: '' })
+    setReservationContact({
+      firstName: isAuthenticated ? firstName : '',
+      lastName: isAuthenticated ? lastNameParts.join(' ') : '',
+      phone: '',
+      email: isAuthenticated ? user?.email || '' : '',
+    })
     setReservationFormOpen(true)
   }
 
@@ -76,7 +74,9 @@ export default function VehicleDetailPage() {
     const firstName = reservationContact.firstName.trim()
     const lastName = reservationContact.lastName.trim()
     const phone = reservationContact.phone.trim()
+    const email = isAuthenticated ? user?.email : reservationContact.email.trim()
     if (!firstName || !lastName || !phone) return
+    if (!email) return
 
     setReservationSubmitting(true)
 
@@ -91,8 +91,8 @@ export default function VehicleDetailPage() {
         customerFirstName: firstName,
         customerLastName: lastName,
         customerPhone: phone,
-        customerEmail: user.email,
-        userId: user.id,
+        customerEmail: email,
+        userId: isAuthenticated ? user.id : null,
         amount: deposit,
       })
     } catch {
@@ -105,7 +105,7 @@ export default function VehicleDetailPage() {
       toast(t('common.error'), 'danger')
       return
     }
-    if (!result.remote) {
+    if (!result.remote && isAuthenticated) {
       addNotification({
         type: 'reservation',
         title: t('user.reservationsTitle'),
@@ -114,9 +114,9 @@ export default function VehicleDetailPage() {
         read: false,
       })
     }
-    toast(t('user.reservationsTitle'), 'success')
+    toast(t('vehicle.reservationSuccess'), 'success')
     setReservationFormOpen(false)
-    navigate('/reservations')
+    if (isAuthenticated) navigate('/reservations')
   }
 
   const handleWhatsApp = () => {
@@ -151,29 +151,6 @@ export default function VehicleDetailPage() {
           <VehicleFeaturesSection specs={specs} />
         </div>
       </div>
-
-      <Dialog open={authPromptOpen} onOpenChange={setAuthPromptOpen}>
-        <DialogContent className="w-[calc(100%-2rem)] max-w-md">
-          <DialogHeader>
-            <DialogTitle>{t('vehicle.reserveAuthTitle')}</DialogTitle>
-            <DialogDescription>
-              {t('vehicle.reserveAuthDescription').replace('{vehicle}', vehicle.name)}
-            </DialogDescription>
-          </DialogHeader>
-          <div className="flex flex-col gap-2 sm:flex-row sm:justify-end">
-            <Button variant="outline" asChild>
-              <Link to="/login" state={{ from: location.pathname }} onClick={() => setAuthPromptOpen(false)}>
-                {t('nav.login')}
-              </Link>
-            </Button>
-            <Button asChild>
-              <Link to="/register" state={{ from: location.pathname, fresh: true }} onClick={() => setAuthPromptOpen(false)}>
-                {t('nav.createAccount')}
-              </Link>
-            </Button>
-          </div>
-        </DialogContent>
-      </Dialog>
 
       <Dialog open={reservationFormOpen} onOpenChange={setReservationFormOpen}>
         <DialogContent className="w-[calc(100%-2rem)] max-w-md">
@@ -216,6 +193,19 @@ export default function VehicleDetailPage() {
                 required
               />
             </div>
+            {!isAuthenticated ? (
+              <div className="space-y-2">
+                <Label htmlFor="reservation-email">{t('vehicle.customerEmail')}</Label>
+                <Input
+                  id="reservation-email"
+                  type="email"
+                  autoComplete="email"
+                  value={reservationContact.email}
+                  onChange={(event) => setReservationContact((current) => ({ ...current, email: event.target.value }))}
+                  required
+                />
+              </div>
+            ) : null}
             <Button type="submit" className="w-full" disabled={reservationSubmitting}>
               {reservationSubmitting ? t('common.loading') : t('vehicle.confirmReservation')}
             </Button>

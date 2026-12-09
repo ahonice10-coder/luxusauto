@@ -150,7 +150,7 @@ export async function listReservations() {
 export async function createReservation(payload) {
   if (supabase) {
     const reservationRow = {
-      user_id: payload.userId,
+      user_id: payload.userId || null,
       vehicle_id: payload.vehicleId,
       vehicle_name: payload.vehicleName || null,
       customer: payload.customer || null,
@@ -162,6 +162,12 @@ export async function createReservation(payload) {
       amount: payload.amount || 0,
       status: payload.status || 'confirmed',
     }
+    if (!payload.userId) {
+      const { error } = await supabase.from('reservations').insert([reservationRow])
+      if (error) return { ok: false, error, remote: true }
+      return { ok: true, data: { ...payload, userId: null, id: createId('r') }, remote: true }
+    }
+
     const { data, error } = await supabase
       .from('reservations')
       .insert([reservationRow])

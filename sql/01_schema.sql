@@ -44,7 +44,7 @@ create table public.vehicles (
 
 create table public.reservations (
   id uuid primary key default gen_random_uuid(),
-  user_id uuid not null references auth.users(id) on delete cascade,
+  user_id uuid references auth.users(id) on delete set null,
   vehicle_id text not null references public.vehicles(id) on delete restrict,
   vehicle_name text,
   customer text,
@@ -149,15 +149,17 @@ declare
 begin
   label := coalesce(new.vehicle_name, new.vehicle_id);
 
-  insert into public.notifications (user_id, type, title, body, vehicle_id, reservation_id)
-  values (
-    new.user_id,
-    'reservation',
-    'Réservation confirmée',
-    label || ' · ' || coalesce(new.customer_email, new.customer, ''),
-    new.vehicle_id,
-    new.id
-  );
+  if new.user_id is not null then
+    insert into public.notifications (user_id, type, title, body, vehicle_id, reservation_id)
+    values (
+      new.user_id,
+      'reservation',
+      'Réservation confirmée',
+      label || ' · ' || coalesce(new.customer_email, new.customer, ''),
+      new.vehicle_id,
+      new.id
+    );
+  end if;
 
   for admin_row in select * from public.profiles where role = 'admin' loop
     if admin_row.id is distinct from new.user_id then
@@ -186,6 +188,7 @@ grant select on public.vehicles to anon, authenticated;
 grant select, insert, update, delete on public.vehicles to authenticated;
 grant select, insert, update, delete on public.profiles to authenticated;
 grant select, insert, update on public.reservations to authenticated;
+grant insert on public.reservations to anon;
 grant select, insert, update on public.notifications to authenticated;
 grant select, insert, delete on public.favorites to authenticated;
 grant insert on public.contacts to anon, authenticated;
@@ -245,6 +248,22 @@ create policy "reservations_select"
 create policy "reservations_insert_own"
   on public.reservations for insert to authenticated
   with check (user_id = auth.uid());
+
+create policy "reservations_insert_guest"
+  on public.reservations for insert to anon
+  with check (
+    user_id is null
+    and btrim(coalesce(customer_first_name, '')) <> ''
+    and btrim(coalesce(customer_last_name, '')) <> ''
+    and btrim(coalesce(customer_phone, '')) <> ''
+    and customer_email ~* '^[^[:space:]@]+@[^[:space:]@]+\.[^[:space:]@]+$'
+    and status = 'confirmed'
+    and amount = (
+      select round(v.price * 0.05)
+      from public.vehicles v
+      where v.id = vehicle_id
+    )
+  );
 
 create policy "reservations_update"
   on public.reservations for update to authenticated
