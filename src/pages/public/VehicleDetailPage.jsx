@@ -169,11 +169,8 @@ export default function VehicleDetailPage() {
                 autoComplete="family-name"
                 value={reservationContact.lastName}
                 onChange={(event) => setReservationContact((current) => ({ ...current, lastName: event.target.value }))}
-                aria-describedby="reservation-email-help"
+                required
               />
-              <p id="reservation-email-help" className="text-xs text-muted-foreground">
-                {t('vehicle.customerEmailOptional')}
-              </p>
             </div>
             <div className="space-y-2">
               <Label htmlFor="reservation-first-name">{t('vehicle.customerFirstName')}</Label>
@@ -199,14 +196,15 @@ export default function VehicleDetailPage() {
             </div>
             {!isAuthenticated ? (
               <div className="space-y-2">
-                <Label htmlFor="reservation-email">{t('vehicle.customerEmail')}</Label>
+                <Label htmlFor="reservation-email">
+                  {t('vehicle.customerEmail')} ({t('vehicle.customerEmailOptional')})
+                </Label>
                 <Input
                   id="reservation-email"
                   type="email"
                   autoComplete="email"
                   value={reservationContact.email}
                   onChange={(event) => setReservationContact((current) => ({ ...current, email: event.target.value }))}
-                  required
                 />
               </div>
             ) : null}
