@@ -56,9 +56,9 @@ export function VehiclePurchaseCard({ vehicle, onReserve }) {
 
   return (
     <Card className="w-full min-w-0 gap-0 overflow-hidden border-border/80 p-0">
-      <div className="min-w-0 space-y-4 p-4 sm:p-6">
+      <div className="vehicle-purchase-content min-w-0 space-y-4 p-4 sm:p-6">
         <div className="max-w-full">
-          <h1 className="max-w-full break-words text-[clamp(1.7rem,5vw,2.4rem)] font-bold leading-tight tracking-tight text-foreground">
+          <h1 className="max-w-full break-words text-[clamp(1.75rem,5vw,2.4rem)] font-bold leading-tight tracking-tight text-foreground">
             {vehicle.name}
           </h1>
           {subtitle ? (
@@ -69,7 +69,7 @@ export function VehiclePurchaseCard({ vehicle, onReserve }) {
         <div className="max-w-full">
           <VehiclePromotionPrice
             vehicle={vehicle}
-            className="text-[clamp(2rem,7vw,3rem)] font-bold tracking-tight text-foreground"
+            className="text-[clamp(2.25rem,7vw,3rem)] font-bold tracking-tight text-foreground"
           />
           <div className="mt-2 flex flex-wrap items-center gap-2">
             <div className="flex gap-0.5" aria-hidden="true">
@@ -107,7 +107,7 @@ export function VehiclePurchaseCard({ vehicle, onReserve }) {
         <Button
           type="button"
           onClick={handleWhatsApp}
-          className="h-auto min-h-12 w-full min-w-0 rounded-[6px] bg-[#e65100] whitespace-normal px-3 py-3 text-left text-sm font-semibold text-white hover:bg-[#d84300] sm:text-base"
+          className="h-auto min-h-12 w-full min-w-0 rounded-[6px] bg-[#e65100] whitespace-normal px-3 py-3 text-center text-sm font-semibold text-white hover:bg-[#d84300] sm:text-base"
         >
           <MessageCircle className="shrink-0" />
           <span className="min-w-0 break-words">{t('vehicle.contactWhatsApp')}</span>

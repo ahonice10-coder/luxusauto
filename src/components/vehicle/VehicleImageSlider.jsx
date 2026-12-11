@@ -14,10 +14,11 @@ export function VehicleImageSlider({
   const [paused, setPaused] = useState(false)
   const touchStartX = useRef(0)
   const swiped = useRef(false)
+  const slidesKey = slides.join('|')
 
   useEffect(() => {
     setIndex(0)
-  }, [slides.join('|')])
+  }, [slidesKey])
 
   useEffect(() => {
     if (slides.length <= 1 || paused) return undefined
@@ -65,18 +66,15 @@ export function VehicleImageSlider({
         swiped.current = false
       }}
     >
-      {slides.map((src, slideIndex) => (
-        <SafeImage
-          key={`${src}-${slideIndex}`}
-          src={src}
-          alt={slideIndex === 0 ? alt : `${alt} ${slideIndex + 1}`}
-          className={cn(
-            'absolute inset-0 h-full w-full object-cover transition-opacity duration-700',
-            slideIndex === index ? 'opacity-100' : 'opacity-0',
-            imageClassName,
-          )}
-        />
-      ))}
+      <SafeImage
+        key={`${slides[index]}-${index}`}
+        src={slides[index]}
+        alt={index === 0 ? alt : `${alt} ${index + 1}`}
+        loading={index === 0 ? 'eager' : 'lazy'}
+        widths={[480, 768, 1200]}
+        sizes="(max-width: 639px) 100vw, (max-width: 1024px) 50vw, 420px"
+        className={cn('absolute inset-0 h-full w-full object-cover', imageClassName)}
+      />
       {slides.length > 1 ? (
         <div className="absolute inset-x-0 bottom-3 z-10 flex justify-center gap-1.5">
           {slides.map((src, slideIndex) => (

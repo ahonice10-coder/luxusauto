@@ -1,6 +1,6 @@
 import { useNavigate, useParams } from 'react-router-dom'
 import { useState } from 'react'
-import { ArrowLeft, MessageCircle } from 'lucide-react'
+import { ArrowLeft } from 'lucide-react'
 import { useVehicles } from '../../context/VehicleContext'
 import { useAuth } from '../../context/AuthContext'
 import { useReservations } from '../../context/ReservationContext'
@@ -16,7 +16,6 @@ import { VehicleKeySpecsGrid } from '../../components/vehicle/VehicleKeySpecsGri
 import { VehicleTechnicalTable } from '../../components/vehicle/VehicleTechnicalTable'
 import { VehicleFeaturesSection } from '../../components/vehicle/VehicleFeaturesSection'
 import { VehicleSimilarSection } from '../../components/vehicle/VehicleSimilarSection'
-import { buildVehicleWhatsAppMessage, openWhatsApp } from '../../lib/whatsapp'
 
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -76,7 +75,6 @@ export default function VehicleDetailPage() {
     const phone = reservationContact.phone.trim()
     const email = isAuthenticated ? user?.email : reservationContact.email.trim()
     if (!firstName || !lastName || !phone) return
-    if (!email) return
 
     setReservationSubmitting(true)
 
@@ -126,19 +124,15 @@ export default function VehicleDetailPage() {
     if (isAuthenticated) navigate('/reservations')
   }
 
-  const handleWhatsApp = () => {
-    openWhatsApp(buildVehicleWhatsAppMessage(vehicle, t, locale))
-  }
-
   return (
-    <div className="page-shell max-w-6xl pb-28 md:pb-0">
+    <div className="vehicle-detail-page page-shell max-w-6xl pb-24 md:pb-0">
       <Seo title={vehicle.name} description={vehicle.description} />
 
-      <Button type="button" variant="ghost" className="mb-6 px-0" onClick={() => navigate(-1)}>
+      <Button type="button" variant="ghost" className="vehicle-detail-back mb-6 px-0" onClick={() => navigate(-1)}>
         <ArrowLeft /> {t('common.back')}
       </Button>
 
-      <div className="grid min-w-0 grid-cols-1 gap-6 md:gap-8 xl:grid-cols-[minmax(0,1fr)_340px] xl:items-start">
+      <div className="grid min-w-0 grid-cols-1 gap-4 md:gap-8 xl:grid-cols-[minmax(0,1fr)_340px] xl:items-start">
         <div className="order-1 min-w-0 xl:col-start-1 xl:row-start-1">
           <VehicleImageGallery images={getVehicleImages(vehicle)} video={vehicle.video} alt={vehicle.name} />
         </div>
@@ -175,8 +169,11 @@ export default function VehicleDetailPage() {
                 autoComplete="family-name"
                 value={reservationContact.lastName}
                 onChange={(event) => setReservationContact((current) => ({ ...current, lastName: event.target.value }))}
-                required
+                aria-describedby="reservation-email-help"
               />
+              <p id="reservation-email-help" className="text-xs text-muted-foreground">
+                {t('vehicle.customerEmailOptional')}
+              </p>
             </div>
             <div className="space-y-2">
               <Label htmlFor="reservation-first-name">{t('vehicle.customerFirstName')}</Label>
@@ -222,22 +219,6 @@ export default function VehicleDetailPage() {
 
       <VehicleSimilarSection vehicles={vehicles} currentVehicle={vehicle} />
 
-      <div className="fixed inset-x-0 bottom-[calc(3.75rem+env(safe-area-inset-bottom))] z-40 border-t border-border bg-background/95 p-3 backdrop-blur-md md:hidden">
-        <div className="mx-auto flex max-w-lg flex-col gap-2 sm:flex-row sm:items-center sm:gap-3">
-          <div className="min-w-0 flex-1">
-            <p className="truncate text-sm font-semibold text-foreground">{vehicle.name}</p>
-            <p className="truncate text-lg font-bold tracking-tight">{formatPrice(vehicle.price, locale)}</p>
-          </div>
-          <Button
-            type="button"
-            onClick={handleWhatsApp}
-            className="h-11 w-full rounded-[6px] bg-[#e65100] px-4 text-sm font-semibold text-white hover:bg-[#d84300] sm:w-auto"
-          >
-            <MessageCircle />
-            WhatsApp
-          </Button>
-        </div>
-      </div>
     </div>
   )
 }

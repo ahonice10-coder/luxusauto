@@ -43,7 +43,13 @@ export function VehicleSimilarCard({ vehicle }) {
     <article className="group">
       <Link to={`/vehicle/${vehicle.id}`} className="block">
         <div className="relative overflow-hidden rounded-[6px] bg-muted">
-          <SafeImage src={image} alt={vehicle.name} className="aspect-[16/10] w-full object-cover transition-transform duration-300 group-hover:scale-[1.02]" />
+          <SafeImage
+            src={image}
+            alt={vehicle.name}
+            widths={[480, 768]}
+            sizes="(max-width: 639px) 100vw, (max-width: 1024px) 50vw, 420px"
+            className="aspect-[16/10] w-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
+          />
           <Button
             type="button"
             variant="secondary"

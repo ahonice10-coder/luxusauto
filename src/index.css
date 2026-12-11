@@ -108,15 +108,19 @@
     color-scheme: light;
     background: var(--background);
     overflow-x: clip;
+    width: 100%;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
   }
 
   body {
     @apply bg-background text-foreground antialiased;
     font-family: var(--font-sans);
-    min-width: 320px;
+    min-width: 0;
     min-height: 100vh;
     min-height: 100dvh;
     overflow-x: clip;
+    width: 100%;
     background-color: var(--background);
     background-image:
       radial-gradient(ellipse 80% 50% at 100% 0%, oklch(0.58 0.095 72 / 0.06), transparent 55%),
@@ -142,6 +146,7 @@
   }
 
   #root {
+    width: 100%;
     min-height: 100vh;
   }
 
@@ -154,11 +159,63 @@
 .page-shell {
   margin-inline: auto;
   width: 100%;
+  min-width: 0;
   max-width: 80rem;
   padding: 2.25rem 1rem calc(5.5rem + env(safe-area-inset-bottom, 0px));
 }
 
 @media (max-width: 639px) {
+  html {
+    font-size: 16px;
+  }
+
+  .page-shell {
+    padding-inline: max(1rem, env(safe-area-inset-left));
+  }
+
+  .page-title {
+    font-size: clamp(1.875rem, 8vw, 2.5rem);
+  }
+
+  .section-title {
+    font-size: clamp(1.75rem, 7vw, 2.25rem);
+  }
+
+  [data-slot="card"] {
+    border-radius: 5px;
+  }
+
+  .vehicle-gallery-actions {
+    grid-template-columns: 1fr;
+  }
+
+  .vehicle-detail-page {
+    padding-top: 1rem;
+  }
+
+  .vehicle-detail-back {
+    margin-bottom: 0.75rem;
+  }
+
+  .vehicle-detail-page > div:first-of-type {
+    gap: 1rem;
+  }
+
+  .vehicle-detail-page .vehicle-purchase-content {
+    gap: 1.125rem;
+    padding: 1.5rem;
+  }
+
+  .vehicle-detail-page .vehicle-purchase-content [data-slot="button"] {
+    min-height: 3rem;
+  }
+
+  @media (min-width: 360px) {
+    .vehicle-gallery-actions {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
   .reservations-page {
     padding-top: 1.5rem;
   }
@@ -209,6 +266,26 @@
 
 .scrollbar-none::-webkit-scrollbar {
   display: none;
+}
+
+.image-loading {
+  position: relative;
+  overflow: hidden;
+}
+
+.image-loading::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(100deg, transparent 20%, rgb(255 255 255 / 0.42) 48%, transparent 76%);
+  transform: translateX(-100%);
+  animation: image-loading 1.35s ease-in-out infinite;
+}
+
+@keyframes image-loading {
+  to {
+    transform: translateX(100%);
+  }
 }
 
 .section-kicker {

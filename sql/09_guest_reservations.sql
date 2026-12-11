@@ -19,7 +19,6 @@ create policy "reservations_insert_guest"
     and btrim(coalesce(customer_first_name, '')) <> ''
     and btrim(coalesce(customer_last_name, '')) <> ''
     and btrim(coalesce(customer_phone, '')) <> ''
-    and customer_email ~* '^[^[:space:]@]+@[^[:space:]@]+\.[^[:space:]@]+$'
     and status = 'confirmed'
     and amount = (
       select round(v.price * 0.05)

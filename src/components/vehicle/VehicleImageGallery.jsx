@@ -12,7 +12,7 @@ import {
 import { cn } from '@/lib/utils'
 
 const actionPillClass =
-  'inline-flex items-center gap-1.5 rounded-full border border-primary/35 bg-background/90 px-2.5 py-1.5 text-xs font-medium text-foreground backdrop-blur-sm transition-colors hover:bg-background sm:gap-2 sm:px-4 sm:py-2 sm:text-sm'
+  'inline-flex min-w-0 items-center justify-center gap-1 rounded-full border border-primary/35 bg-background/90 px-2 py-1.5 text-[11px] font-medium text-foreground backdrop-blur-sm transition-colors hover:bg-background sm:gap-2 sm:px-4 sm:py-2 sm:text-sm'
 
 export function VehicleImageGallery({
   images = [],
@@ -27,11 +27,12 @@ export function VehicleImageGallery({
   const [lightboxOpen, setLightboxOpen] = useState(false)
   const [galleryOpen, setGalleryOpen] = useState(false)
   const touchStartX = useRef(0)
+  const slidesKey = slides.join('|')
 
   useEffect(() => {
     setIndex(0)
     setShowVideo(false)
-  }, [slides.join('|'), video])
+  }, [slidesKey, video])
 
   const goTo = (nextIndex) => {
     if (!slides.length) return
@@ -84,17 +85,15 @@ export function VehicleImageGallery({
               className="absolute inset-0 h-full w-full bg-black object-contain"
             />
           ) : slides.length ? (
-            slides.map((src, slideIndex) => (
-              <SafeImage
-                key={`${src}-${slideIndex}`}
-                src={src}
-                alt={slideIndex === 0 ? alt : `${alt} ${slideIndex + 1}`}
-                className={cn(
-                  'absolute inset-0 h-full w-full bg-white object-contain p-4 transition-opacity duration-400 sm:p-2',
-                  slideIndex === index ? 'opacity-100' : 'opacity-0',
-                )}
-              />
-            ))
+            <SafeImage
+              key={`${current}-${index}`}
+              src={current}
+              alt={index === 0 ? alt : `${alt} ${index + 1}`}
+              loading={index === 0 ? 'eager' : 'lazy'}
+              widths={[768, 1200, 1600]}
+              sizes="(max-width: 767px) 100vw, (max-width: 1279px) 70vw, 860px"
+              className="absolute inset-0 h-full w-full bg-white object-contain p-4 transition-opacity duration-400 sm:p-2"
+            />
           ) : (
             <video
               src={video}
@@ -120,7 +119,7 @@ export function VehicleImageGallery({
                 type="button"
                 variant="secondary"
                 size="icon"
-                className="absolute left-3 top-1/2 z-10 h-10 w-10 -translate-y-1/2 rounded-full border-0 bg-white/95 text-foreground hover:bg-white"
+                className="absolute left-2 top-1/2 z-10 h-9 w-9 -translate-y-1/2 rounded-full border-0 bg-white/95 text-foreground hover:bg-white sm:left-3 sm:h-10 sm:w-10"
                 aria-label={t('vehicle.previousPhoto')}
                 onClick={() => goTo(index - 1)}
               >
@@ -130,7 +129,7 @@ export function VehicleImageGallery({
                 type="button"
                 variant="secondary"
                 size="icon"
-                className="absolute right-3 top-1/2 z-10 h-10 w-10 -translate-y-1/2 rounded-full border-0 bg-white/95 text-foreground hover:bg-white"
+                className="absolute right-2 top-1/2 z-10 h-9 w-9 -translate-y-1/2 rounded-full border-0 bg-white/95 text-foreground hover:bg-white sm:right-3 sm:h-10 sm:w-10"
                 aria-label={t('vehicle.nextPhoto')}
                 onClick={() => goTo(index + 1)}
               >
@@ -139,7 +138,7 @@ export function VehicleImageGallery({
             </>
           ) : null}
 
-          <div className="absolute bottom-2 left-2 right-2 z-10 flex flex-wrap gap-1.5 sm:bottom-3 sm:left-3 sm:right-3 sm:gap-2">
+          <div className="vehicle-gallery-actions absolute bottom-2 left-2 right-2 z-10 grid grid-cols-2 gap-1.5 sm:flex sm:flex-wrap sm:gap-2">
             {hasMultiple ? (
               <button type="button" className={actionPillClass} onClick={() => setGalleryOpen(true)}>
                 <LayoutGrid size={16} aria-hidden="true" />
@@ -183,7 +182,13 @@ export function VehicleImageGallery({
                   : 'opacity-80 hover:opacity-100',
               )}
             >
-              <SafeImage src={src} alt="" className="h-full w-full object-cover" />
+              <SafeImage
+                src={src}
+                alt=""
+                widths={[160, 320]}
+                sizes="(max-width: 639px) 76px, 116px"
+                className="h-full w-full object-cover"
+              />
             </button>
           ))}
           {hasVideo ? (
@@ -213,6 +218,8 @@ export function VehicleImageGallery({
             <SafeImage
               src={current}
               alt={alt}
+              widths={[1200, 1600, 2000]}
+              sizes="96vw"
               className="max-h-[min(85vh,900px)] w-auto max-w-full object-contain"
             />
             {hasMultiple ? (
@@ -270,6 +277,8 @@ export function VehicleImageGallery({
                 <SafeImage
                   src={src}
                   alt={`${alt} ${slideIndex + 1}`}
+                  widths={[320, 480]}
+                  sizes="(max-width: 639px) 50vw, 300px"
                   className="aspect-[4/3] w-full object-cover"
                 />
               </button>
