@@ -32,6 +32,7 @@ export function Navbar() {
 
   return (
     <header className="sticky top-0 z-50 border-b border-border/80 bg-card/95 pt-[env(safe-area-inset-top)] backdrop-blur-lg">
+      <span className="holiday-garland" aria-hidden="true" />
       <div className="mx-auto flex h-14 max-w-7xl items-center justify-between gap-2 px-4 sm:h-16 sm:gap-4 sm:px-5 md:h-[72px] md:px-8">
         <div className="flex min-w-0 items-center gap-2 sm:gap-3">
           <Sheet open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>

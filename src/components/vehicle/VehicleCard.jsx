@@ -4,9 +4,9 @@ import { useAuth } from '../../context/AuthContext'
 import { useFavorites } from '../../context/FavoritesContext'
 import { useToast } from '../../context/ToastContext'
 import { useLanguage } from '../../i18n/LanguageContext'
-import { formatPrice } from '../../lib/config'
 import { getVehicleImages } from '../../lib/vehicleMedia'
 import { VehicleImageSlider } from './VehicleImageSlider'
+import { VehiclePromotionPrice, hasVehiclePromotion } from './VehiclePromotionPrice'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 
@@ -56,6 +56,11 @@ export function VehicleCard({ vehicle }) {
         {vehicle.featured ? (
           <Badge className="absolute left-3 top-3 z-20 border-0 bg-gold text-primary-foreground">{t('vehicle.featured')}</Badge>
         ) : null}
+        {hasVehiclePromotion(vehicle) ? (
+          <Badge className="absolute bottom-3 left-3 z-20 border border-white/30 bg-[#a51d24] text-white">
+            🎄 {t('vehicle.yearEndPromotion')}
+          </Badge>
+        ) : null}
       </div>
 
       <div className="space-y-4 p-5">
@@ -66,7 +71,7 @@ export function VehicleCard({ vehicle }) {
             </h3>
             <p className="mt-1 text-sm text-muted-foreground">{vehicle.brand} · {vehicle.year}</p>
           </div>
-          <p className="shrink-0 font-display text-lg font-semibold tracking-tight">{formatPrice(vehicle.price, locale)}</p>
+          <VehiclePromotionPrice vehicle={vehicle} className="shrink-0 text-right" />
         </div>
 
         <div className="flex flex-wrap gap-2 border-t border-border/70 pt-4">

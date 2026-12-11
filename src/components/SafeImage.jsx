@@ -1,6 +1,6 @@
 import { useState } from 'react'
 
-export function SafeImage({ src, alt, className = '', ...props }) {
+export function SafeImage({ src, alt, className = '', fetchPriority, ...props }) {
   const [failed, setFailed] = useState(false)
 
   if (!src || failed) {
@@ -21,6 +21,9 @@ export function SafeImage({ src, alt, className = '', ...props }) {
       alt={alt}
       loading="lazy"
       className={className}
+      // React 18 renders this DOM attribute correctly only in lowercase.
+      // eslint-disable-next-line react/no-unknown-property
+      fetchpriority={fetchPriority}
       onError={() => setFailed(true)}
       {...props}
     />

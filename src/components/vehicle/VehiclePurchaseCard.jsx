@@ -6,6 +6,7 @@ import { useToast } from '../../context/ToastContext'
 import { useLanguage } from '../../i18n/LanguageContext'
 import { SITE, formatPrice, whatsappUrl } from '../../lib/config'
 import { buildVehicleWhatsAppMessage, openWhatsApp } from '../../lib/whatsapp'
+import { VehiclePromotionPrice } from './VehiclePromotionPrice'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 
@@ -66,7 +67,10 @@ export function VehiclePurchaseCard({ vehicle, onReserve }) {
         </div>
 
         <div className="max-w-full">
-          <p className="text-[clamp(2rem,7vw,3rem)] font-bold tracking-tight text-foreground">{formatPrice(vehicle.price, locale)}</p>
+          <VehiclePromotionPrice
+            vehicle={vehicle}
+            className="text-[clamp(2rem,7vw,3rem)] font-bold tracking-tight text-foreground"
+          />
           <div className="mt-2 flex flex-wrap items-center gap-2">
             <div className="flex gap-0.5" aria-hidden="true">
               {Array.from({ length: 5 }).map((_, index) => (

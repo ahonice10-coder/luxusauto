@@ -300,6 +300,7 @@ export function mapVehicle(row) {
     brand: row.brand,
     category: row.category,
     price: Number(row.price || 0),
+    originalPrice: row.original_price != null ? Number(row.original_price) : (row.originalPrice != null ? Number(row.originalPrice) : null),
     year: Number(row.year || 0),
     mileage: Number(row.mileage || 0),
     engine: row.engine,

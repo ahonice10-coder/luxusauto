@@ -15,6 +15,7 @@ export const MEDIA_LIMITS = {
 };
 
 export const DEPOSIT_RATE = 0.05;
+export const HOLIDAY_THEME_ENABLED = true;
 
 export function whatsappUrl(text) {
   return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(text)}`;

@@ -2,6 +2,7 @@ import { Link, useLocation } from 'react-router-dom'
 import { useEffect, useMemo } from 'react'
 import { ArrowRight, ShieldCheck, Sparkles, CarFront, ClipboardCheck, Timer, Star } from 'lucide-react'
 import { HomeJourneySection } from '../../components/home/HomeJourneySection'
+import { HomeHolidayPromotion } from '../../components/home/HomeHolidayPromotion'
 import { HeroImageSlider } from '../../components/home/HeroImageSlider'
 import { useVehicles } from '../../context/VehicleContext'
 import { useLanguage } from '../../i18n/LanguageContext'
@@ -79,11 +80,13 @@ export default function HomePage() {
     <div>
       <Seo title={t('seo.home')} description={t('seo.homeDesc')} />
 
+      <HomeHolidayPromotion />
+
       <section className="relative overflow-hidden border-b border-border/80" data-reveal>
         <div className="mx-auto grid max-w-7xl lg:grid-cols-2 lg:items-center">
           <div className="order-2 flex flex-col justify-center px-4 py-12 sm:px-5 sm:py-16 md:px-8 md:py-20 lg:order-1 lg:py-24">
             <p className="section-kicker">{t('home.pillarsKicker')}</p>
-            <h1 className="page-title mt-4 max-w-xl">{SITE.name}</h1>
+            <p className="page-title mt-4 max-w-xl">{SITE.name}</p>
             <h2 className="section-subtitle mt-4 max-w-xl">{t('home.title')}</h2>
             <p className="mt-5 max-w-md text-base leading-relaxed text-muted-foreground md:text-lg">
               {t('home.subtitle')}

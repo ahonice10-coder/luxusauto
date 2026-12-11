@@ -12,6 +12,7 @@ export function Footer() {
 
   return (
     <footer className="mt-8 border-t border-sidebar-border bg-sidebar pb-[calc(5.25rem+env(safe-area-inset-bottom))] text-sidebar-foreground md:pb-10">
+      <span className="holiday-garland holiday-garland-footer" aria-hidden="true" />
       <div className="mx-auto grid max-w-7xl gap-10 px-4 py-12 sm:grid-cols-2 sm:px-5 md:gap-12 md:px-8 md:py-20 lg:grid-cols-4">
         <div className="md:pr-6">
           <Link to="/" className="font-display text-xl font-semibold tracking-tight text-sidebar-foreground">

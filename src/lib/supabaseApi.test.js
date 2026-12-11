@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { mapReservation } from './supabaseApi'
+import { mapReservation, mapVehicle } from './supabaseApi'
 
 describe('mapReservation', () => {
   it('maps reservation contact fields from Supabase rows', () => {
@@ -24,6 +24,7 @@ describe('mapReservation', () => {
       customerEmail: 'marie@example.com',
       amount: 950,
     })
+
   })
 
   it('keeps older reservations valid when contact columns are empty', () => {
@@ -31,6 +32,19 @@ describe('mapReservation', () => {
       customerFirstName: '',
       customerLastName: '',
       customerPhone: '',
+    })
+  })
+
+  describe('mapVehicle', () => {
+    it('maps an optional original price for year-end promotions', () => {
+      expect(mapVehicle({
+        id: 'vehicle-promo',
+        price: '185000',
+        original_price: '205000',
+      })).toMatchObject({
+        price: 185000,
+        originalPrice: 205000,
+      })
     })
   })
 

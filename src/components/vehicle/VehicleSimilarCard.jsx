@@ -4,10 +4,10 @@ import { useAuth } from '../../context/AuthContext'
 import { useFavorites } from '../../context/FavoritesContext'
 import { useToast } from '../../context/ToastContext'
 import { useLanguage } from '../../i18n/LanguageContext'
-import { formatPrice } from '../../lib/config'
 import { inferFuelType } from '../../lib/vehicleDetails'
 import { getVehicleImages } from '../../lib/vehicleMedia'
 import { SafeImage } from '../SafeImage'
+import { VehiclePromotionPrice, hasVehiclePromotion } from './VehiclePromotionPrice'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 
@@ -54,6 +54,11 @@ export function VehicleSimilarCard({ vehicle }) {
           >
             <Heart className={favorite ? 'fill-violet-700 text-violet-700' : 'text-violet-700'} />
           </Button>
+          {hasVehiclePromotion(vehicle) ? (
+            <Badge className="absolute bottom-3 left-3 z-10 border-0 bg-[#a51d24] text-white">
+              🎄 {t('vehicle.yearEndPromotion')}
+            </Badge>
+          ) : null}
         </div>
 
         <div className="mt-3 space-y-2">
@@ -63,7 +68,7 @@ export function VehicleSimilarCard({ vehicle }) {
           </p>
 
           <div className="flex flex-wrap items-center gap-2">
-            <p className="text-xl font-bold text-foreground">{formatPrice(vehicle.price, locale)}</p>
+            <VehiclePromotionPrice vehicle={vehicle} />
             <div className="flex items-center gap-1.5">
               <div className="flex gap-0.5" aria-hidden="true">
                 {Array.from({ length: 5 }).map((_, index) => (
