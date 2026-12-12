@@ -1,4 +1,4 @@
-import supabase from './supabaseClient'
+import supabase, { supabaseGuest } from './supabaseClient'
 import { createId, readStorage, STORAGE_KEYS, writeStorage } from './storage'
 
 export function mapReservation(row) {
@@ -163,7 +163,8 @@ export async function createReservation(payload) {
       status: payload.status || 'confirmed',
     }
     if (!payload.userId) {
-      const { error } = await supabase.from('reservations').insert([reservationRow])
+      const guestClient = supabaseGuest || supabase
+      const { error } = await guestClient.from('reservations').insert([reservationRow])
       if (error) {
         const errorText = `${error.code || ''} ${error.message || ''} ${error.details || ''}`
         const guestSetupRequired = ['42501', '42703', 'PGRST204'].includes(error.code)

@@ -20,7 +20,7 @@ export function HomeHolidayPromotion() {
       <div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(7,30,22,.97)_0%,rgba(7,30,22,.88)_48%,rgba(7,30,22,.42)_100%)]" aria-hidden="true" />
       <div className="holiday-promotion-glow absolute inset-0" aria-hidden="true" />
 
-      <div className="relative mx-auto grid min-h-[min(680px,calc(100dvh-72px))] max-w-7xl items-center px-4 py-16 sm:px-5 sm:py-20 md:px-8 lg:min-h-[640px]">
+      <div className="relative mx-auto grid min-h-[min(560px,calc(100dvh-72px))] max-w-7xl items-center px-4 py-16 sm:min-h-[min(680px,calc(100dvh-72px))] sm:px-5 sm:py-20 md:px-8 lg:min-h-[640px]">
         <div className="max-w-3xl">
           <div className="holiday-promotion-kicker inline-flex items-center gap-2 rounded-full border border-gold/45 bg-black/20 px-4 py-2 text-xs font-semibold uppercase tracking-[0.18em] text-[#f4d799] backdrop-blur-sm">
             <Gift size={15} aria-hidden="true" />

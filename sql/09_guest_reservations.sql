@@ -27,6 +27,22 @@ create policy "reservations_insert_guest"
     )
   );
 
+drop policy if exists "reservations_insert_guest_authenticated" on public.reservations;
+create policy "reservations_insert_guest_authenticated"
+  on public.reservations for insert to authenticated
+  with check (
+    user_id is null
+    and btrim(coalesce(customer_first_name, '')) <> ''
+    and btrim(coalesce(customer_last_name, '')) <> ''
+    and btrim(coalesce(customer_phone, '')) <> ''
+    and status = 'confirmed'
+    and amount = (
+      select round(v.price * 0.05)
+      from public.vehicles v
+      where v.id = vehicle_id
+    )
+  );
+
 create or replace function public.notify_on_reservation()
 returns trigger
 language plpgsql

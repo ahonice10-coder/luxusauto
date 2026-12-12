@@ -14,4 +14,15 @@ export const supabase =
       })
     : null;
 
+export const supabaseGuest =
+  supabaseUrl && supabaseAnonKey
+      ? createClient(supabaseUrl, supabaseAnonKey, {
+          auth: {
+            persistSession: false,
+            autoRefreshToken: false,
+            detectSessionInUrl: false,
+          },
+        })
+      : null;
+
 export default supabase;

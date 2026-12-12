@@ -166,7 +166,7 @@
 
 @media (max-width: 639px) {
   html {
-    font-size: 16px;
+    font-size: 15px;
   }
 
   .page-shell {
@@ -174,11 +174,16 @@
   }
 
   .page-title {
-    font-size: clamp(1.875rem, 8vw, 2.5rem);
+    font-size: clamp(1.75rem, 7vw, 2.125rem);
   }
 
   .section-title {
-    font-size: clamp(1.75rem, 7vw, 2.25rem);
+    font-size: clamp(1.625rem, 6.5vw, 2rem);
+  }
+
+  [data-slot="input"],
+  [data-slot="textarea"] {
+    font-size: 16px;
   }
 
   [data-slot="card"] {
@@ -719,7 +724,7 @@
   }
 
   .holiday-promotion-title {
-    font-size: clamp(2.35rem, 12vw, 3.8rem);
+    font-size: clamp(2rem, 9.5vw, 3rem);
   }
 }
 

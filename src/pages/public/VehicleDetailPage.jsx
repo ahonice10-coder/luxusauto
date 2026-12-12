@@ -32,7 +32,7 @@ export default function VehicleDetailPage() {
   const { id } = useParams()
   const navigate = useNavigate()
   const { vehicles, getVehicleById } = useVehicles()
-  const { isAuthenticated, user } = useAuth()
+  const { isAuthenticated, isAdmin, user } = useAuth()
   const { addReservation } = useReservations()
   const { addNotification } = useNotifications()
   const { toast } = useToast()
@@ -58,8 +58,8 @@ export default function VehicleDetailPage() {
   const handleReserve = async () => {
     const [firstName = '', ...lastNameParts] = String(user?.name || '').trim().split(/\s+/)
     setReservationContact({
-      firstName: isAuthenticated ? firstName : '',
-      lastName: isAuthenticated ? lastNameParts.join(' ') : '',
+      firstName: isAuthenticated && !isAdmin ? firstName : '',
+      lastName: isAuthenticated && !isAdmin ? lastNameParts.join(' ') : '',
       phone: '',
       email: isAuthenticated ? user?.email || '' : '',
     })

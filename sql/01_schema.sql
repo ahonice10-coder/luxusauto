@@ -264,6 +264,21 @@ create policy "reservations_insert_guest"
     )
   );
 
+create policy "reservations_insert_guest_authenticated"
+  on public.reservations for insert to authenticated
+  with check (
+    user_id is null
+    and btrim(coalesce(customer_first_name, '')) <> ''
+    and btrim(coalesce(customer_last_name, '')) <> ''
+    and btrim(coalesce(customer_phone, '')) <> ''
+    and status = 'confirmed'
+    and amount = (
+      select round(v.price * 0.05)
+      from public.vehicles v
+      where v.id = vehicle_id
+    )
+  );
+
 create policy "reservations_update"
   on public.reservations for update to authenticated
   using (user_id = auth.uid() or public.is_admin())
