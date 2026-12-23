@@ -7,10 +7,8 @@ const LanguageContext = createContext(null)
 
 export function LanguageProvider({ children }) {
   const [language, setLanguageState] = useState(() => {
-    const saved = readStorage(STORAGE_KEYS.language, 'es')
-    // Italian used to be the implicit default; migrate that default to Spanish.
-    if (saved === 'it') return 'es'
-    return SUPPORTED_LANGUAGES.includes(saved) ? saved : 'es'
+    const saved = readStorage(STORAGE_KEYS.language, 'it')
+    return SUPPORTED_LANGUAGES.includes(saved) ? saved : 'it'
   })
 
   useEffect(() => {
